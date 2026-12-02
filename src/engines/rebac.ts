@@ -173,8 +173,8 @@ function buildDsl(requirements: readonly string[], lang: Lang, variant: Variant)
     lines.push(
       '',
       lang === 'ja'
-        ? '# 古典的な Zanzibar のモデルには R3 (営業時間のみ) を記述する手段が無い。'
-        : '# The classic Zanzibar model has no way to write R3 (business hours only).',
+        ? '# 古典的な Zanzibar のモデルには「編集は営業時間のみ」を書く手段が無い。'
+        : '# The classic Zanzibar model has no way to write "edit only during business hours".',
       lang === 'ja'
         ? '# 関係の定義しか書けず、時刻を与える場所が存在しないためである。'
         : '# It defines relations and nothing else, with nowhere to put a time of day.',
@@ -439,8 +439,8 @@ const CONDITIONS_SUPPORT: Record<string, RequirementSupport> = {
     // That cost is what keeps this from being rated native beside Cedar and Rego.
     level: 'awkward',
     note: {
-      en: 'Conditions are built in, and check() takes the request context as a fourth argument. But a condition can only be attached to a tuple, and R3 is about the request rather than any relationship. So each document gets a placeholder wildcard tuple that exists only to carry business_hours, joined to the grant with `and`, and the tuple set grows with the documents. OpenFGA enabled conditions by default in v1.4 (2023); SpiceDB had already shipped them as experimental caveats in v1.14 (2022).',
-      ja: 'condition は言語に組み込まれており、check() はリクエストの context を第4引数として受け取る。ただし condition はタプルにしか付けられず、R3 はどの関係でもなくリクエストについての要件である。そのため document ごとに business_hours を運ぶためだけの wildcard タプルを置き、`and` で付与と結ぶことになり、タプルは document の数だけ増える。OpenFGA は v1.4 (2023年) で condition を既定で有効にした。SpiceDB はそれより早く v1.14 (2022年) で同じ仕組みを実験的な caveat として出している。',
+      en: 'Conditions are built in, and check() takes the request context as a fourth argument. But a condition can only be attached to a tuple, and the office-hours rule is about the request rather than any relationship. So each document gets a placeholder wildcard tuple that exists only to carry business_hours, joined to the grant with `and`, and the tuple set grows with the documents. OpenFGA enabled conditions by default in v1.4 (2023); SpiceDB had already shipped them as experimental caveats in v1.14 (2022).',
+      ja: 'condition は言語に組み込まれており、check() はリクエストの context を第4引数として受け取る。ただし condition はタプルにしか付けられず、営業時間のルールはどの関係でもなくリクエストについての要件である。そのため document ごとに business_hours を運ぶためだけの wildcard タプルを置き、`and` で付与と結ぶことになり、タプルは document の数だけ増える。OpenFGA は v1.4 (2023年) で condition を既定で有効にした。SpiceDB はそれより早く v1.14 (2022年) で同じ仕組みを実験的な caveat として出している。',
     },
   },
 };

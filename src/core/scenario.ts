@@ -35,12 +35,15 @@ export type Decision = 'allow' | 'deny';
 /** A single rule. Every engine declares whether it can express each one. */
 export interface Requirement {
   id: string;
+  /** A short name for the rule, used wherever the page refers to it. */
+  name: L;
   label: L;
 }
 
 export const REQUIREMENTS: Record<string, Requirement> = {
   R1: {
     id: 'R1',
+    name: { en: 'Owner', ja: '持ち主' },
     label: {
       en: 'The owner of a document can edit it',
       ja: 'document の owner は編集できる',
@@ -48,6 +51,7 @@ export const REQUIREMENTS: Record<string, Requirement> = {
   },
   R2: {
     id: 'R2',
+    name: { en: 'Folder admin', ja: 'フォルダ管理者' },
     label: {
       en: 'An admin of the folder a document belongs to can also edit it',
       ja: 'document が属する folder の admin も編集できる',
@@ -55,6 +59,7 @@ export const REQUIREMENTS: Record<string, Requirement> = {
   },
   R3: {
     id: 'R3',
+    name: { en: 'Office hours', ja: '営業時間' },
     label: {
       en: 'Editing is only allowed during business hours (09:00-17:59)',
       ja: '編集は営業時間 (9:00-17:59) のみ許可する',
@@ -62,6 +67,7 @@ export const REQUIREMENTS: Record<string, Requirement> = {
   },
   R4: {
     id: 'R4',
+    name: { en: 'Public', ja: '公開' },
     label: {
       en: 'Anyone can view a public document',
       ja: 'public な document は誰でも閲覧できる',

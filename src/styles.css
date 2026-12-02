@@ -2047,3 +2047,97 @@ pre,
 textarea {
   font-variant-ligatures: none;
 }
+
+/* ---------- Datasheet treatment for the sections above ----------
+   Hairline rules and square controls, as in the lab; red only where engines split. */
+
+.rule-id {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+}
+
+.journey-scenes {
+  gap: 0;
+}
+
+.journey-scenes button,
+.journey-controls button,
+.case-try {
+  border-radius: 0;
+}
+
+.journey-scenes button + button {
+  border-left: 0;
+}
+
+.j-request {
+  border-radius: 0;
+  border-width: 1px 1px 1px 3px;
+}
+
+.j-lanes {
+  gap: 0;
+  border-top: 1px solid var(--ink);
+}
+
+.j-lane {
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 12px 8px;
+}
+
+.j-lane[data-odd='true'] {
+  box-shadow: inset 3px 0 0 var(--red);
+}
+
+.j-code,
+.case-code {
+  border-radius: 0;
+}
+
+.j-mini,
+.j-chip,
+.j-verdict {
+  border-radius: 0;
+}
+
+.rules {
+  gap: 0 28px;
+}
+
+.rule-card {
+  border: 0;
+  border-top: 2px solid var(--ink);
+  border-radius: 0;
+  padding: 10px 0 0;
+}
+
+.rule-card[data-stored='false'] {
+  border: 0;
+  border-top: 3px solid var(--red);
+  background: none;
+}
+
+.rule-card-name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.rule-card[data-stored='false'] .rule-card-name {
+  color: var(--red);
+}
+
+.cases {
+  gap: 36px 32px;
+}
+
+.case {
+  border: 0;
+  border-top: 2px solid var(--ink);
+  border-radius: 0;
+  padding: 14px 0 0;
+}

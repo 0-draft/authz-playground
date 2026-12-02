@@ -395,7 +395,7 @@ export default function App() {
         <ol className="rules">
           {(['R1', 'R2', 'R3', 'R4'] as const).map((id) => (
             <li key={id} className="rule-card" data-stored={id !== 'R3'}>
-              <span className="rule-id">{id}</span>
+              <span className="rule-card-name">{t(REQUIREMENTS[id].name)}</span>
               <span className="rule-card-label">{t(REQUIREMENTS[id].label)}</span>
               <span className="rule-card-basis">{t(RULE_BASIS[id])}</span>
             </li>
@@ -508,7 +508,7 @@ export default function App() {
         ) : null}
 
         <section className="rule" aria-label={t(UI.stageAdds)}>
-          <span className="rule-id">{step.added}</span>
+          <span className="rule-id">{t(REQUIREMENTS[step.added].name)}</span>
           <p className="rule-added">{t(REQUIREMENTS[step.added].label)}</p>
           <p className="rule-pain">{t(step.pain)}</p>
         </section>
@@ -674,7 +674,7 @@ export default function App() {
                   <td />
                   {requirements.map((rq) => (
                     <th scope="col" key={rq}>
-                      <span className="rule-id">{rq}</span>
+                      <span className="rule-id">{t(REQUIREMENTS[rq].name)}</span>
                       <span className="express-rule">{t(REQUIREMENTS[rq].label)}</span>
                     </th>
                   ))}

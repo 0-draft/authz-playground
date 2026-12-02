@@ -40,8 +40,8 @@ export const UI = {
     ja: '誰が何をしてよいか。同じ4つのルールを5つの認可エンジンで',
   },
   intro: {
-    en: 'Every app answers this question on every click. Google built Zanzibar to answer it for Drive and YouTube, AWS built Cedar, and Kubernetes platforms lean on OPA. Here one small team’s four rules go into Cedar, OPA / Rego, Casbin, Zanzibar-style ReBAC and ReBAC with conditions, so you can watch the moment one of them can no longer say what the others say, and see why. Everything runs in your browser.',
-    ja: 'どのアプリもクリックのたびにこの問いに答えている。Google は Drive や YouTube のために Zanzibar を作り、AWS は Cedar を作り、Kubernetes の基盤は OPA に頼っている。ここではある小さなチームの4つのルールを Cedar、OPA / Rego、Casbin、Zanzibar 型の ReBAC、条件付き ReBAC に書かせ、そのうち1つが他と同じことを言えなくなる瞬間と、その理由を見せる。判定はすべてブラウザ内で行う。',
+    en: 'Google built Zanzibar for sharing in Drive and YouTube. AWS built Cedar. Kubernetes platforms use OPA. Here the same four rules go into Cedar, OPA / Rego, Casbin, Zanzibar-style ReBAC and ReBAC with conditions. One of them cannot write the third rule at all, and the page shows where and why. Everything runs in your browser.',
+    ja: 'Google は Drive や YouTube の共有のために Zanzibar を作った。AWS は Cedar を作った。Kubernetes の基盤では OPA が使われている。ここでは同じ4つのルールを Cedar、OPA / Rego、Casbin、Zanzibar 型の ReBAC、条件付き ReBAC に書かせる。そのうち1つは3つ目のルールをそもそも書けない。どこで、なぜそうなるのかをこのページで見せる。判定はすべてブラウザ内で行う。',
   },
   regoLoading: {
     en: 'Loading the OPA compiler, a WebAssembly module of about 8 MB gzipped (40 MB unpacked). Rego joins the comparison when it arrives.',
@@ -173,8 +173,8 @@ export const UI = {
 
   rulesHeading: { en: 'The four rules', ja: '4つのルール' },
   rulesEssence: {
-    en: 'Three of them depend on facts that can be stored ahead of time: who owns what, which folder holds it, whether it is public. R3 alone depends on when the request is made, and that exists only in the request itself. Whether an engine’s question has room for it is what the rest of this page shows.',
-    ja: '4つのうち3つは、前もって保存しておける事実で決まる。誰が何を持っているか、どのフォルダに入っているか、公開されているか。R3 だけは「いつリクエストされたか」で決まり、その情報はリクエストの中にしかない。エンジンの問いにそれを入れる場所があるかどうか。このページが見せるのはそこである。',
+    en: 'Three of them depend on facts that can be stored ahead of time: who owns what, which folder holds it, whether it is public. Office hours alone depends on when the request is made, and that exists only in the request itself. Whether an engine’s question has room for it is what the rest of this page shows.',
+    ja: '4つのうち3つは、前もって保存しておける事実で決まる。誰が何を持っているか、どのフォルダに入っているか、公開されているか。営業時間のルールだけは「いつリクエストされたか」で決まり、その情報はリクエストの中にしかない。エンジンの問いにそれを入れる場所があるかどうか。このページが見せるのはそこである。',
   },
   casesHeading: { en: 'The same rules, in production', ja: '同じルールを本番で使っている例' },
   casesLede: {

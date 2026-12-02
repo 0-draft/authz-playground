@@ -50,8 +50,8 @@ export const CASES: Case[] = [
       '}',
     ].join('\n'),
     how: {
-      en: 'Permissions are stored as relationship tuples, and a check is a graph search. The tuple_to_userset rule is this playground’s R2 exactly: follow the document’s parent and ask the same question of the folder.',
-      ja: '権限は関係タプルとして保存し、check はグラフ探索になる。tuple_to_userset の規則がこのページの R2 そのもので、document の parent を辿ってフォルダに同じ問いを投げる。',
+      en: 'Permissions are stored as relationship tuples, and a check is a graph search. The tuple_to_userset rule is this page’s folder-admin rule exactly: follow the document’s parent and ask the same question of the folder.',
+      ja: '権限は関係タプルとして保存し、check はグラフ探索になる。tuple_to_userset の規則がこのページの「フォルダ管理者」のルールそのもので、document の parent を辿ってフォルダに同じ問いを投げる。',
     },
     fact: {
       en: 'From the 2019 paper: more than 2 trillion tuples, a peak of about 4.2 million checks per second (sampled in December 2018), 95th-percentile latency under 10 ms, and over 99.999% availability across the previous three years.',
@@ -174,8 +174,8 @@ export const CASES: Case[] = [
       '            Reference(RESERVATION : $reservationId # GUEST)',
     ].join('\n'),
     how: {
-      en: 'A Zanzibar-style central check, called from the data services. Reading a listing’s location is allowed to its owner, or to the guest of a reservation on it: the check follows listing → reservation → guest, the same kind of walk as R2’s document → folder → admin.',
-      ja: 'データサービスから呼ぶ Zanzibar 型の集中 check。物件の所在地を読めるのはオーナーか、その物件の予約のゲストである。check は物件 → 予約 → ゲストと辿り、R2 の document → folder → admin と同じ種類の探索になる。',
+      en: 'A Zanzibar-style central check, called from the data services. Reading a listing’s location is allowed to its owner, or to the guest of a reservation on it: the check follows listing → reservation → guest, the same kind of walk as the folder-admin rule’s document → folder → admin.',
+      ja: 'データサービスから呼ぶ Zanzibar 型の集中 check。物件の所在地を読めるのはオーナーか、その物件の予約のゲストである。check は物件 → 予約 → ゲストと辿り、「フォルダ管理者」のルールの document → folder → admin と同じ種類の探索になる。',
     },
     fact: {
       en: 'From 0 in March 2020 to 850k entities checked per second in March 2021, with 99.999% availability and 12 ms latency at the 99th percentile.',
@@ -209,8 +209,8 @@ export const CASES: Case[] = [
     snippet:
       "resource.paymentType == 'credit card'\n  && actor.location == resource.paymentLocation",
     how: {
-      en: 'Conditions in CEL over attributes of the actor and the resource. R4 on this page is the simplest case of the same thing: a flag on the document, isPublic, decides the answer.',
-      ja: 'actor と resource の属性に対する CEL の条件式。このページの R4 はその最も単純な例で、document の属性 isPublic が答えを決める。',
+      en: 'Conditions in CEL over attributes of the actor and the resource. The public-document rule on this page is the simplest case of the same thing: a flag on the document, isPublic, decides the answer.',
+      ja: 'actor と resource の属性に対する CEL の条件式。このページの「公開」のルールはその最も単純な例で、document の属性 isPublic が答えを決める。',
     },
     fact: {
       en: 'Adopted by 70 Uber services (July 2023).',
@@ -282,8 +282,8 @@ export const CASES: Case[] = [
       'g, user@example.org, role:admin',
     ].join('\n'),
     how: {
-      en: 'Argo CD’s RBAC syntax is based on Casbin’s: p rows are permissions, g rows are role membership. Roles and grouping are where it is strongest, which is why R2 is native for Casbin here. Ownership is the awkward part: with resources passed as ids, every document needs its own owner row, regenerated whenever a document is added.',
-      ja: 'Argo CD の RBAC 構文は Casbin をベースにしており、p 行が権限、g 行がロール所属。ロールとグルーピングは最も得意な領域で、このページでも Casbin の R2 は「自然に書ける」。苦手なのは所有関係のほうで、resource を ID で渡すと document ごとに owner の行が要り、document が増えるたびに表を作り直すことになる。',
+      en: 'Argo CD’s RBAC syntax is based on Casbin’s: p rows are permissions, g rows are role membership. Roles and grouping are where it is strongest, which is why the folder-admin rule fits Casbin naturally here. Ownership is the awkward part: with resources passed as ids, every document needs its own owner row, regenerated whenever a document is added.',
+      ja: 'Argo CD の RBAC 構文は Casbin をベースにしており、p 行が権限、g 行がロール所属。ロールとグルーピングは最も得意な領域で、このページでも「フォルダ管理者」のルールは Casbin で自然に書ける。苦手なのは所有関係のほうで、resource を ID で渡すと document ごとに owner の行が要り、document が増えるたびに表を作り直すことになる。',
     },
     fact: {
       en: 'Casbin’s self-listed adopters also include Harbor, Apache APISIX and the Backstage RBAC plugin.',

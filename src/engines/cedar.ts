@@ -33,14 +33,14 @@ function buildEntities(scenario: Scenario) {
 }
 
 const COMMENTS: Record<string, L> = {
-  R1: { en: '// R1: the owner can edit', ja: '// R1: owner は編集できる' },
+  R1: { en: '// the owner can edit', ja: '// owner は編集できる' },
   R2: {
-    en: '// R2: an admin of the containing folder can also edit',
-    ja: '// R2: 所属フォルダの admin も編集できる',
+    en: '// an admin of the containing folder can also edit',
+    ja: '// 所属フォルダの admin も編集できる',
   },
   R4: {
-    en: '// R4: anyone can view a public document',
-    ja: '// R4: public な document は誰でも閲覧できる',
+    en: '// anyone can view a public document',
+    ja: '// public な document は誰でも閲覧できる',
   },
 };
 
