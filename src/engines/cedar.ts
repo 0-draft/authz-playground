@@ -1,5 +1,11 @@
 import { cedar, ensureCedarLoaded } from './cedarRuntime';
-import type { Evaluator, PolicyEngine, Projection, RequirementSupport } from '../core/engine';
+import type {
+  Evaluator,
+  PolicyEngine,
+  Projection,
+  RequirementSupport,
+  WireCall,
+} from '../core/engine';
 import { allow, deny } from '../core/engine';
 import type { AccessRequest, Scenario } from '../core/scenario';
 import type { L, Lang } from '../i18n';
@@ -100,6 +106,34 @@ const SUPPORT: Record<string, RequirementSupport> = {
   },
 };
 
+/** The request half of isAuthorized(); policies and entities are fixed per stage. */
+interface CedarRequest {
+  principal: { type: string; id: string };
+  action: { type: string; id: string };
+  resource: { type: string; id: string };
+  context: { hour: number; mfa: boolean };
+}
+
+export function cedarWire(req: AccessRequest): WireCall<CedarRequest> {
+  const payload: CedarRequest = {
+    principal: { type: 'User', id: req.subject },
+    action: { type: 'Action', id: req.action },
+    resource: { type: 'Document', id: req.resource },
+    context: { hour: req.context.hour, mfa: req.context.mfa },
+  };
+  return {
+    payload,
+    code: [
+      'isAuthorized(',
+      `  principal: User::"${req.subject}",`,
+      `  action:    Action::"${req.action}",`,
+      `  resource:  Document::"${req.resource}",`,
+      `  context:   { hour: ${req.context.hour}, mfa: ${req.context.mfa} }`,
+      ')',
+    ].join('\n'),
+  };
+}
+
 export const cedarEngine: PolicyEngine = {
   meta: {
     id: 'cedar',
@@ -115,6 +149,8 @@ export const cedarEngine: PolicyEngine = {
       ja: '高速性・安全性・検証可能性を優先し、形式検証できる範囲に言語を絞った設計。',
     },
   },
+
+  wire: cedarWire,
 
   project(scenario: Scenario, requirements: readonly string[], lang: Lang): Projection {
     return {
@@ -150,10 +186,7 @@ export const cedarEngine: PolicyEngine = {
     return {
       async decide(req: AccessRequest) {
         const res = cedar.isAuthorized({
-          principal: { type: 'User', id: req.subject },
-          action: { type: 'Action', id: req.action },
-          resource: { type: 'Document', id: req.resource },
-          context: { hour: req.context.hour, mfa: req.context.mfa },
+          ...cedarWire(req).payload,
           policies: { staticPolicies: policies },
           entities,
         });

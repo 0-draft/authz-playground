@@ -401,6 +401,7 @@ describe('a cycle is reported, not answered', () => {
   it('a depth abort is recorded by the harness rather than counted as a decision', async () => {
     const cyclicEngine: PolicyEngine = {
       meta: { ...rebacEngine.meta, id: 'cyclic', name: 'Cyclic' },
+      wire: rebacEngine.wire,
       project: rebacEngine.project,
       prepare: async () =>
         makeEvaluator(
@@ -471,6 +472,7 @@ describe('the harness reports failure instead of hiding it', () => {
     // requests, so an engine failing on every one of them otherwise reads as agreeing.
     const throwing: PolicyEngine = {
       meta: { ...rebacEngine.meta, id: 'throwing', name: 'Throwing' },
+      wire: rebacEngine.wire,
       project: rebacEngine.project,
       prepare: async () => ({
         decide: async () => {
@@ -488,6 +490,7 @@ describe('the harness reports failure instead of hiding it', () => {
     // rather than throwing, so that path needs its own guard.
     const sick: PolicyEngine = {
       meta: { ...rebacEngine.meta, id: 'sick', name: 'Sick' },
+      wire: rebacEngine.wire,
       project: rebacEngine.project,
       prepare: async () => ({
         decide: async () => ({
@@ -507,6 +510,7 @@ describe('the harness reports failure instead of hiding it', () => {
     // most requests, so without this it would look like a well-behaved participant.
     const broken: PolicyEngine = {
       meta: { ...rebacEngine.meta, id: 'broken', name: 'Broken' },
+      wire: rebacEngine.wire,
       project: rebacEngine.project,
       prepare: async () => {
         throw new Error('projection unavailable');

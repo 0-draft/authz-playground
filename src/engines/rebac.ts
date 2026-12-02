@@ -6,7 +6,13 @@
 // cannot write R3. The second adds OpenFGA's conditional tuples and the `and` operator,
 // which is how the same model expresses R3 today: the relationships still grant the
 // edit, and a condition evaluated against the request context gates it.
-import type { Evaluator, PolicyEngine, Projection, RequirementSupport } from '../core/engine';
+import type {
+  Evaluator,
+  PolicyEngine,
+  Projection,
+  RequirementSupport,
+  WireCall,
+} from '../core/engine';
 import { allow, deny } from '../core/engine';
 import type { AccessRequest, Action, RequestContext, Scenario } from '../core/scenario';
 import type { Lang } from '../i18n';
@@ -375,23 +381,18 @@ export function explainRebac(
   variant: Variant = 'classic',
 ) {
   const tuples = buildTuples(scenario, requirements, variant);
+  const call = rebacWire(req, variant).payload;
   const w: Walk = {
     tuples,
     rewrites: buildRewrites(requirements, variant),
-    context: variant === 'conditions' ? req.context : undefined,
+    context: call.context,
     conditions: CONDITIONS,
     trace: [],
     abort: { hit: false },
     vetoed: new Set(),
   };
   const path: Tuple[] = [];
-  const ok = check(
-    w,
-    `user:${req.subject}`,
-    actionToRelation(req.action),
-    `document:${req.resource}`,
-    path,
-  );
+  const ok = check(w, call.user, call.relation, call.object, path);
   return { ok, tuples, trace: w.trace, path };
 }
 
@@ -453,6 +454,34 @@ const CONDITIONS_SUPPORT: Record<string, RequirementSupport> = {
  * `variant` decides whether the request context reaches the check at all. The classic
  * model drops it, because check(user, relation, object) has nowhere to put it.
  */
+/** A Check request: the 2019 paper's three arguments, plus context once conditions exist. */
+export interface RebacCall {
+  user: string;
+  relation: string;
+  object: string;
+  context?: RequestContext;
+}
+
+/**
+ * What a Check is given. The classic model's call has no field for the request context,
+ * which is the whole of why it cannot express R3: the hour never reaches the engine.
+ */
+export function rebacWire(req: AccessRequest, variant: Variant): WireCall<RebacCall> {
+  const payload: RebacCall = {
+    user: `user:${req.subject}`,
+    relation: actionToRelation(req.action),
+    object: `document:${req.resource}`,
+    ...(variant === 'conditions' ? { context: req.context } : {}),
+  };
+  const head = `check(${payload.user}, ${payload.relation}, ${payload.object}`;
+  return {
+    payload,
+    code: payload.context
+      ? `${head},\n      context: { hour: ${payload.context.hour}, mfa: ${payload.context.mfa} })`
+      : `${head})`,
+  };
+}
+
 export function makeEvaluator(
   tuples: Tuple[],
   rewrites: Record<string, Rewrite[]>,
@@ -460,17 +489,20 @@ export function makeEvaluator(
 ): Evaluator {
   return {
     async decide(req: AccessRequest) {
-      const relation = actionToRelation(req.action);
+      // Everything below reads the call, never req, so a field the call leaves out
+      // cannot reach the decision.
+      const call = rebacWire(req, variant).payload;
+      const relation = call.relation;
       const w: Walk = {
         tuples,
         rewrites,
-        context: variant === 'conditions' ? req.context : undefined,
+        context: call.context,
         conditions: CONDITIONS,
         trace: [],
         abort: { hit: false },
         vetoed: new Set(),
       };
-      const ok = check(w, `user:${req.subject}`, relation, `document:${req.resource}`, []);
+      const ok = check(w, call.user, relation, call.object, []);
       if (w.abort.hit) {
         return {
           decision: 'deny' as const,
@@ -490,8 +522,8 @@ export function makeEvaluator(
         : w.vetoed.size > 0
           ? deny(
               {
-                en: `The path to ${relation} needs ${[...w.vetoed].join(', ')}, which is false at ${String(req.context.hour).padStart(2, '0')}:00`,
-                ja: `${relation} への経路には ${[...w.vetoed].join(', ')} が必要だが、${String(req.context.hour).padStart(2, '0')}:00 では偽である`,
+                en: `The path to ${relation} needs ${[...w.vetoed].join(', ')}, which is false at ${String(call.context?.hour).padStart(2, '0')}:00`,
+                ja: `${relation} への経路には ${[...w.vetoed].join(', ')} が必要だが、${String(call.context?.hour).padStart(2, '0')}:00 では偽である`,
               },
               w.trace,
             )
@@ -565,6 +597,8 @@ export const rebacEngine: PolicyEngine = {
     },
   },
 
+  wire: (req) => rebacWire(req, 'classic'),
+
   project: (scenario, requirements, lang) => projectRebac(scenario, requirements, lang, 'classic'),
 
   async prepare(scenario: Scenario, requirements: readonly string[]): Promise<Evaluator> {
@@ -589,6 +623,8 @@ export const rebacConditionsEngine: PolicyEngine = {
       ja: '同じグラフの上に属性による判定を重ねる。誰かは関係が、いつかは condition が決める。',
     },
   },
+
+  wire: (req) => rebacWire(req, 'conditions'),
 
   project: (scenario, requirements, lang) =>
     projectRebac(scenario, requirements, lang, 'conditions'),

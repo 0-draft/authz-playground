@@ -1,4 +1,10 @@
-import type { Evaluator, PolicyEngine, Projection, RequirementSupport } from '../core/engine';
+import type {
+  Evaluator,
+  PolicyEngine,
+  Projection,
+  RequirementSupport,
+  WireCall,
+} from '../core/engine';
 import { allow, deny } from '../core/engine';
 import type { AccessRequest, Scenario } from '../core/scenario';
 import type { L, Lang } from '../i18n';
@@ -89,6 +95,25 @@ const SUPPORT: Record<string, RequirementSupport> = {
   },
 };
 
+/** The input document. `data` (documents and folders) is loaded once per stage. */
+export function regoWire(req: AccessRequest): WireCall {
+  const payload = {
+    subject: req.subject,
+    action: req.action,
+    resource: req.resource,
+    context: req.context,
+  };
+  const j = JSON.stringify;
+  return {
+    payload,
+    code: [
+      `input := {"subject": ${j(req.subject)}, "action": ${j(req.action)},`,
+      `          "resource": ${j(req.resource)},`,
+      `          "context": {"hour": ${req.context.hour}, "mfa": ${req.context.mfa}}}`,
+    ].join('\n'),
+  };
+}
+
 export const regoEngine: PolicyEngine = {
   meta: {
     id: 'rego',
@@ -104,6 +129,8 @@ export const regoEngine: PolicyEngine = {
       ja: 'policy as code の潮流の中心。ここで扱うエンジンの中で最も表現力が高く、そのぶん書き手に委ねられる範囲も広い。',
     },
   },
+
+  wire: regoWire,
 
   project(scenario: Scenario, requirements: readonly string[], lang: Lang): Projection {
     return {
@@ -148,12 +175,7 @@ export function regoEvaluator(scenario: Scenario, policy: string): Evaluator {
       const res = evalRego(
         policy,
         'data.authz.allow',
-        {
-          subject: req.subject,
-          action: req.action,
-          resource: req.resource,
-          context: req.context,
-        },
+        regoWire(req).payload,
         { documents: scenario.documents, folders: scenario.folders },
         false,
       );

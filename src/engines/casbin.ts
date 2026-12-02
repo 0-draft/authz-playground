@@ -1,5 +1,11 @@
 import { newEnforcer, newModelFromString, StringAdapter } from 'casbin';
-import type { Evaluator, PolicyEngine, Projection, RequirementSupport } from '../core/engine';
+import type {
+  Evaluator,
+  PolicyEngine,
+  Projection,
+  RequirementSupport,
+  WireCall,
+} from '../core/engine';
 import { allow, deny } from '../core/engine';
 import type { AccessRequest, Scenario } from '../core/scenario';
 import type { L, Lang } from '../i18n';
@@ -110,6 +116,20 @@ const POLICY_NOTE: L = {
   ja: 'owner の行はシナリオのデータから生成されている。document が増えた場合はこの表の再生成が必要になる。',
 };
 
+/** enforce()'s arguments, in the order the model's request_definition declares them. */
+export function casbinWire(req: AccessRequest): WireCall<[string, string, string, number]> {
+  const payload: [string, string, string, number] = [
+    req.subject,
+    req.resource,
+    req.action,
+    req.context.hour,
+  ];
+  return {
+    payload,
+    code: `enforce("${req.subject}", "${req.resource}", "${req.action}", ${req.context.hour})`,
+  };
+}
+
 export const casbinEngine: PolicyEngine = {
   meta: {
     id: 'casbin',
@@ -125,6 +145,8 @@ export const casbinEngine: PolicyEngine = {
       ja: 'モデルを設定ファイルで差し替える汎用エンジン。RBAC にも ABAC にも matcher 次第で対応する。',
     },
   },
+
+  wire: casbinWire,
 
   project(scenario: Scenario, requirements: readonly string[], _lang: Lang): Projection {
     return {
@@ -149,7 +171,7 @@ export const casbinEngine: PolicyEngine = {
 
     return {
       async decide(req: AccessRequest) {
-        const ok = await enforcer.enforce(req.subject, req.resource, req.action, req.context.hour);
+        const ok = await enforcer.enforce(...casbinWire(req).payload);
         return ok
           ? allow({
               en: 'A row in policy.csv satisfied the matcher expression',

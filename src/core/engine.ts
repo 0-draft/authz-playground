@@ -55,8 +55,23 @@ export interface EngineMeta {
   tagline: L;
 }
 
+/**
+ * The call an evaluator hands to its engine for one request.
+ *
+ * `payload` is the value the evaluator actually passes, not a description of it: each
+ * adapter's decide() builds its call through the same function. So a request field
+ * that never reaches `payload` provably cannot influence the decision.
+ */
+export interface WireCall<P = unknown> {
+  /** The call, printed the way the engine's own API spells it. */
+  code: string;
+  payload: P;
+}
+
 export interface PolicyEngine {
   meta: EngineMeta;
+  /** What this engine is actually given for a request. See WireCall. */
+  wire(req: AccessRequest): WireCall;
   /**
    * Lower the scenario and requirements into this engine's own representation.
    * `lang` localizes the comments inside the generated source, which is shown to the reader.
