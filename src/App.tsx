@@ -21,6 +21,11 @@ import { deriveOutcome, rowKey } from './core/outcome';
 import { RebacGraph } from './components/RebacGraph';
 import { RegoEditor } from './components/RegoEditor';
 import { SourceTabs } from './components/SourceTabs';
+import { Journey, type Lane } from './components/Journey';
+import { SCENES } from './core/scenes';
+import { CASES } from './core/cases';
+import { Cases } from './components/Cases';
+import { REQUEST_FIELDS, reaches } from './core/wire';
 import { stageSummary, tallyState } from './core/tally';
 import { LANGS, LANG_LABEL, UI, fill, readStoredLang, storeLang, type Lang } from './i18n';
 
@@ -113,6 +118,12 @@ export default function App() {
   // Evaluators are compiled once per stage and engine, then shared by the sweep and
   // the question. Rego compiles a module on prepare, which is worth not repeating.
   const evaluators = useRef(new Map<string, Promise<Evaluator>>());
+  const [scene, setScene] = useState(SCENES[0].id);
+  // The walkthrough runs with every rule in force, independent of the lab's stage.
+  const [sceneResults, setSceneResults] = useState<{
+    key: string;
+    results: Record<string, EngineResult>;
+  }>({ key: '', results: {} });
   // Rows already computed. Held in a ref so the sweep can skip them without making
   // itself a dependency of the effect that fills it.
   const computed = useRef<Set<string>>(new Set());
@@ -227,6 +238,42 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dayKey]);
 
+  const lastStep = STEPS[STEPS.length - 1].id;
+  const sceneReq = SCENES.find((s) => s.id === scene)!.req;
+  const sceneKey = [scene, regoReady].join('|');
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const next: Record<string, EngineResult> = {};
+      for (const engine of enginesFor(regoReady)) {
+        try {
+          next[engine.meta.id] = await (await evaluatorFor(engine, lastStep)).decide(sceneReq);
+        } catch (e: unknown) {
+          next[engine.meta.id] = {
+            decision: 'deny',
+            reason: { en: 'The engine failed to run', ja: 'エンジンの実行に失敗した' },
+            error: e instanceof Error ? e.message : String(e),
+          };
+        }
+        if (alive) setSceneResults({ key: sceneKey, results: { ...next } });
+        await yieldToBrowser();
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+    // The scene is fully described by sceneKey.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sceneKey]);
+  const lanes: Lane[] = engines.map((e) => ({
+    meta: e.meta,
+    wire: e.wire(sceneReq),
+    carried: Object.fromEntries(
+      REQUEST_FIELDS.map((f) => [f, reaches(e, sceneReq, f)]),
+    ) as Lane['carried'],
+    result: sceneResults.key === sceneKey ? sceneResults.results[e.meta.id] : undefined,
+  }));
+
   const results: Record<string, EngineResult[] | undefined> = day.key === dayKey ? day.results : {};
   const hour = req.context.hour;
   const setHour = (h: number) => setReq((r) => ({ ...r, context: { ...r.context, hour: h } }));
@@ -318,6 +365,38 @@ export default function App() {
           <p className="intro">{t(UI.intro)}</p>
         </div>
       </header>
+
+      <section className="block journey-block" aria-labelledby="journey-h">
+        <h2 id="journey-h">{t(UI.journeyHeading)}</h2>
+        <p className="lede">{t(UI.journeyLede)}</p>
+        <Journey
+          key={scene}
+          lang={lang}
+          scenes={SCENES}
+          scene={scene}
+          onScene={setScene}
+          lanes={lanes}
+        />
+      </section>
+
+      <section className="cases-block" aria-labelledby="cases-h">
+        <h2 id="cases-h">{t(UI.casesHeading)}</h2>
+        <p className="lede">{t(UI.casesLede)}</p>
+        <Cases
+          lang={lang}
+          cases={CASES}
+          engineName={(id) => ALL_ENGINES.find((e) => e.meta.id === id)?.meta.name ?? id}
+          onTry={(id) => {
+            setScene(id);
+            document.getElementById('journey-h')?.scrollIntoView({ block: 'start' });
+          }}
+        />
+      </section>
+
+      <section className="lab-intro" aria-labelledby="lab-h">
+        <h2 id="lab-h">{t(UI.labHeading)}</h2>
+        <p className="lede">{t(UI.labLede)}</p>
+      </section>
 
       <nav className="stagebar" aria-label={t(UI.stagesLabel)}>
         <ol>

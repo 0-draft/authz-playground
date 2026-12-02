@@ -36,12 +36,12 @@ export const UI = {
     ja: 'Authz Playground: Cedar、Rego、Casbin、Zanzibar に同じ要件を与える',
   },
   title: {
-    en: 'Same rules, five authorization engines. Where do their answers part?',
-    ja: '同じ要件を5つの認可エンジンに。どこで答えが分かれるか',
+    en: 'Who may do what? The same four rules in five authorization engines.',
+    ja: '誰が何をしてよいか。同じ4つのルールを5つの認可エンジンで',
   },
   intro: {
-    en: 'Cedar, OPA / Rego, Casbin and a Zanzibar-style ReBAC model are given the same rules one at a time. At the third rule the classic Zanzibar model can no longer say what the others say. The fifth engine is that same model with the conditions OpenFGA added later, so you can see the gap and the fix side by side. Everything is evaluated in your browser.',
-    ja: 'Cedar、OPA / Rego、Casbin、Zanzibar 型の ReBAC に同じ要件を1つずつ与える。3つ目の要件で、古典的な Zanzibar のモデルだけが他と同じことを表現できなくなる。5つ目のエンジンは、その同じモデルに後年 OpenFGA が追加した condition を足したもので、欠落とその解決を並べて見られる。判定はすべてブラウザ内で行っている。',
+    en: 'Every app answers this question on every click. Google built Zanzibar to answer it for Drive and YouTube, AWS built Cedar, and Kubernetes platforms lean on OPA. Here one small team’s four rules go into Cedar, OPA / Rego, Casbin and Zanzibar-style ReBAC, so you can watch the moment one of them can no longer say what the others say, and see why. Everything runs in your browser.',
+    ja: 'どのアプリもクリックのたびにこの問いに答えている。Google は Drive や YouTube のために Zanzibar を作り、AWS は Cedar を作り、Kubernetes の基盤は OPA に頼っている。ここではある小さなチームの4つのルールを Cedar、OPA / Rego、Casbin、Zanzibar 型の ReBAC に書かせ、そのうち1つが他と同じことを言えなくなる瞬間と、その理由を見せる。判定はすべてブラウザ内で行う。',
   },
   regoLoading: {
     en: 'Loading the OPA compiler, a WebAssembly module of about 8 MB gzipped (40 MB unpacked). Rego joins the comparison when it arrives.',
@@ -171,11 +171,62 @@ export const UI = {
   },
   editMore: { en: '…and %1 more', ja: '…ほか %1 件' },
 
+  casesHeading: { en: 'The same rules, in production', ja: '同じルールを本番で使っている例' },
+  casesLede: {
+    en: 'Each rule on this page is a small copy of a problem a real company wrote about. Every card quotes its source; “Play this” loads the matching moment above.',
+    ja: 'このページの各ルールは、実在の企業が書き残した問題の縮小版である。カードの内容はすべて出典から引いている。「再生する」を押すと、上のアニメーションで対応する場面を流す。',
+  },
+  casesTry: { en: 'Play this', ja: '再生する' },
+  casesSource: { en: 'Source:', ja: '出典:' },
+  labHeading: { en: 'The lab: add the rules one at a time', ja: 'ラボ: ルールを1つずつ足していく' },
+  labLede: {
+    en: 'Pick a stage. Each adds one rule, and everything below is recomputed: one question across the whole day, every possible request, the graph the ReBAC models walk, and the code each engine needs.',
+    ja: 'ステージを選ぶと、ルールが1つずつ増え、以下がすべて再計算される。1日を通した1つの問い、起こりうる全リクエスト、ReBAC が辿るグラフ、各エンジンに必要なコード。',
+  },
+  journeyHeading: { en: 'Follow one request', ja: '1つのリクエストを追いかける' },
+  journeyLede: {
+    en: 'Pick a moment. The request is packed into each engine’s own call, each engine answers, and the verdicts land side by side. All four rules are in force here; the lab further down adds them one at a time.',
+    ja: '場面を選ぶと、リクエストが各エンジン固有の呼び出しに詰め直され、それぞれが判定し、結果が並ぶ。ここでは4つの要件がすべて有効になっている。下のラボでは要件を1つずつ追加していく。',
+  },
+  journeyScenes: { en: 'Moments', ja: '場面' },
+  journeyRequest: { en: 'The request', ja: 'リクエスト' },
+  journeyNoSlot: { en: 'no slot for it in this call', ja: 'この呼び出しには入れる場所がない' },
+  journeyReplay: { en: 'Replay', ja: 'もう一度再生' },
+  journeyBack: { en: 'Back', ja: '戻る' },
+  journeyNext: { en: 'Next', ja: '次へ' },
+  journeyBeat: { en: 'Step %1 of %2:', ja: '%1 / %2:' },
+  journeyAgree: {
+    en: 'All %2 engines answer %1.',
+    ja: '%2 つのエンジンすべてが「%1」と答えた。',
+  },
+  journeySplit: {
+    en: 'The engines split: %1 alone answers %2.',
+    ja: '判定が分かれた。%1 だけが「%2」と答えている。',
+  },
+  journeyDropped: {
+    en: 'The hour (%1) never reached it. A classic Zanzibar check is check(user, relation, object), and none of the three can hold a time of day, so the business-hours rule cannot be written there at all.',
+    ja: '時刻 (%1) がそもそも届いていない。古典的な Zanzibar の check は check(user, relation, object) の3引数で、どれにも時刻を入れられないため、営業時間の要件はこのモデルでは書きようがない。',
+  },
+
   footer: {
     en: 'Cedar runs through its official WebAssembly bindings, Rego by compiling OPA itself to js/wasm, and Casbin as its TypeScript implementation. Both ReBAC models are a teaching reimplementation of the Zanzibar check algorithm, not OpenFGA itself. Nothing is sent to a server.',
     ja: 'Cedar は公式の WebAssembly バインディング、Rego は OPA 本体を js/wasm にビルドしたもの、Casbin は TypeScript 実装で動かしている。2つの ReBAC モデルは Zanzibar の check アルゴリズムを教材用に再実装したもので、OpenFGA そのものではない。サーバーへの通信は行わない。',
   },
   source: { en: 'Source on GitHub', ja: 'GitHub のソース' },
+} satisfies Record<string, L>;
+
+export const JOURNEY_FIELD = {
+  subject: { en: 'who', ja: '誰が' },
+  action: { en: 'does', ja: '何を' },
+  resource: { en: 'to', ja: 'どれに' },
+  hour: { en: 'when', ja: 'いつ' },
+} satisfies Record<string, L>;
+
+export const JOURNEY_PHASE = {
+  ask: { en: 'someone asks', ja: '誰かが操作しようとする' },
+  pack: { en: 'each engine is handed its own call', ja: '各エンジン向けの呼び出しに詰め直す' },
+  decide: { en: 'each engine works it out', ja: '各エンジンが判定する' },
+  verdict: { en: 'the answers land', ja: '答えが出る' },
 } satisfies Record<string, L>;
 
 /** Fill %1, %2 … placeholders. */

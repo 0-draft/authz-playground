@@ -50,6 +50,7 @@ function along(x1: number, y1: number, x2: number, y2: number, t: number) {
  */
 export function RebacGraph({ tuples, path, label, conditionState }: Props) {
   const hit = new Set(path.map(key));
+  const pathSig = path.map(key).join('>');
 
   const cols: string[][] = [[], [], []];
   for (const t of tuples) {
@@ -158,9 +159,20 @@ export function RebacGraph({ tuples, path, label, conditionState }: Props) {
       aria-label={label}
     >
       {/* Paths first, then every label, so no curve is drawn over a label. */}
-      {edges.map((e) => (
-        <path key={key(e.t)} className={`r-edge ${e.state}`} d={e.d} />
-      ))}
+      {/* The walked path is drawn in the order the check took it, user end first. The
+          key carries the path, so asking a new question draws the new route afresh. */}
+      {edges.map((e) => {
+        const step = path.findIndex((t) => key(t) === key(e.t));
+        return (
+          <path
+            key={`${key(e.t)}|${e.state}|${pathSig}`}
+            className={`r-edge ${e.state}`}
+            d={e.d}
+            pathLength={e.state === 'hit' ? 1 : undefined}
+            style={step >= 0 ? { ['--step' as string]: step } : undefined}
+          />
+        );
+      })}
       {edges.map((e) => {
         if (!e.label) return null;
         // A shared label is as strong as the strongest edge it names.
