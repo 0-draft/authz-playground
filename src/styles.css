@@ -2043,3 +2043,11 @@ main {
   line-height: 1.6;
   margin: 18px 0 0;
 }
+
+/* Code must read exactly as it is written: no == or >= drawn as a single glyph, which
+   on a page that teaches policy syntax reads as an operator the language does not have. */
+code,
+pre,
+textarea {
+  font-variant-ligatures: none;
+}
