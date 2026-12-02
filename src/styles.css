@@ -23,14 +23,13 @@
   --blue: #1d5bc6;
   --blue-wash: rgba(29, 91, 198, 0.1);
 
-  /* Figtree for reading: open apertures and a tall x-height keep small UI text legible.
-     Bricolage Grotesque for display: friendly ink traps that still read at a glance.
-     JetBrains Mono for code and requests: unambiguous 0/O, 1/l/I at small sizes.
-     Zen Maru Gothic covers Japanese: rounded terminals that match Figtree's friendliness
-     without losing legibility at body sizes. */
-  --sans: 'Figtree', 'Zen Maru Gothic', system-ui, -apple-system, sans-serif;
-  --display: 'Bricolage Grotesque', 'Figtree', 'Zen Maru Gothic', system-ui, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, 'Zen Maru Gothic', monospace;
+  /* Geist for both reading and display: a neutral neo-grotesk drawn for interfaces, with
+     tight, even spacing that holds up as a large headline without quirks to date it.
+     Geist Mono for code and requests, from the same family so the two sit on one line.
+     Noto Sans JP covers Japanese: a plain gothic whose weights track Geist's closely. */
+  --sans: 'Geist', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+  --display: 'Geist', 'Noto Sans JP', system-ui, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, 'Noto Sans JP', monospace;
   --measure: 68ch;
   --gutter: clamp(16px, 4vw, 48px);
   --page: 1180px;
@@ -159,8 +158,8 @@ main,
 .wordmark {
   font-family: var(--display);
   margin: 0;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 
 .masthead-tools {
@@ -205,9 +204,9 @@ main,
   font-family: var(--display);
   margin: 0;
   font-size: clamp(34px, 5.4vw, 64px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.02;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -295,9 +294,10 @@ html:lang(ja) .masthead h1 {
 .sb-n {
   font-family: var(--display);
   font-size: 26px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   padding-top: 1px;
+  letter-spacing: -0.02em;
 }
 
 .sb-body {
@@ -434,9 +434,9 @@ main {
   font-family: var(--display);
   margin: 0 0 10px;
   font-size: clamp(24px, 3vw, 30px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
 }
 
 .lede {
@@ -454,6 +454,7 @@ main {
   font-size: clamp(22px, 3.2vw, 32px);
   font-weight: 600;
   line-height: 1.5;
+  letter-spacing: -0.02em;
 }
 
 .ask-field {
@@ -766,8 +767,9 @@ main {
   font-family: var(--display);
   color: var(--red);
   font-size: 1.5em;
-  font-weight: 700;
+  font-weight: 600;
   margin-right: 2px;
+  letter-spacing: -0.02em;
 }
 
 .tally[data-tally='evaluating'] {
@@ -1881,8 +1883,9 @@ main {
 .case-org {
   margin: 0;
   font-family: var(--display);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 18px;
+  letter-spacing: -0.02em;
 }
 
 .case-engine {
@@ -1960,9 +1963,9 @@ main {
   font-family: var(--display);
   margin: 0 0 10px;
   font-size: clamp(26px, 3.4vw, 34px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
 }
 
 .lab-intro {
@@ -1988,7 +1991,8 @@ main {
   font-family: var(--display);
   margin: 0 0 14px;
   font-size: clamp(22px, 2.6vw, 26px);
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .rules {
@@ -2014,7 +2018,7 @@ main {
 }
 
 .rule-card-label {
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.35;
 }
 
@@ -2123,8 +2127,9 @@ textarea {
 
 .rule-card-name {
   font-family: var(--display);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 18px;
+  letter-spacing: -0.02em;
 }
 
 .rule-card[data-stored='false'] .rule-card-name {
@@ -2140,4 +2145,12 @@ textarea {
   border-top: 2px solid var(--ink);
   border-radius: 0;
   padding: 14px 0 0;
+}
+
+/* Negative tracking tightens Latin headlines but crowds kana and kanji, which are set on
+   a full-width grid. Japanese headings keep their natural spacing. */
+:lang(ja) h1,
+:lang(ja) h2,
+:lang(ja) h3 {
+  letter-spacing: 0;
 }
