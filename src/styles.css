@@ -1970,3 +1970,67 @@ main {
 .lab-intro .lede {
   margin-bottom: 16px;
 }
+
+/* ---------- The four rules ---------- */
+
+.rules-block {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 8px var(--gutter) 0;
+}
+
+.rules-block h2 {
+  font-family: var(--display);
+  margin: 0 0 14px;
+  font-size: clamp(22px, 2.6vw, 26px);
+  font-weight: 700;
+}
+
+.rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.rule-card {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  border: 1px solid var(--rule-2);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.rule-card .rule-id {
+  justify-self: start;
+}
+
+.rule-card-label {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.rule-card-basis {
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.rule-card[data-stored='false'] {
+  border: 2px solid var(--red);
+  background: var(--red-wash);
+}
+
+.rule-card[data-stored='false'] .rule-card-basis {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.rules-essence {
+  max-width: var(--measure);
+  font-size: 18px;
+  line-height: 1.6;
+  margin: 18px 0 0;
+}

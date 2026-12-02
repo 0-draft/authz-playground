@@ -27,7 +27,16 @@ import { CASES } from './core/cases';
 import { Cases } from './components/Cases';
 import { REQUEST_FIELDS, reaches } from './core/wire';
 import { stageSummary, tallyState } from './core/tally';
-import { LANGS, LANG_LABEL, UI, fill, readStoredLang, storeLang, type Lang } from './i18n';
+import {
+  LANGS,
+  LANG_LABEL,
+  RULE_BASIS,
+  UI,
+  fill,
+  readStoredLang,
+  storeLang,
+  type Lang,
+} from './i18n';
 
 const ALL_ENGINES: PolicyEngine[] = [
   cedarEngine,
@@ -365,6 +374,20 @@ export default function App() {
           <p className="intro">{t(UI.intro)}</p>
         </div>
       </header>
+
+      <section className="rules-block" aria-labelledby="rules-h">
+        <h2 id="rules-h">{t(UI.rulesHeading)}</h2>
+        <ol className="rules">
+          {(['R1', 'R2', 'R3', 'R4'] as const).map((id) => (
+            <li key={id} className="rule-card" data-stored={id !== 'R3'}>
+              <span className="rule-id">{id}</span>
+              <span className="rule-card-label">{t(REQUIREMENTS[id].label)}</span>
+              <span className="rule-card-basis">{t(RULE_BASIS[id])}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="rules-essence">{t(UI.rulesEssence)}</p>
+      </section>
 
       <section className="block journey-block" aria-labelledby="journey-h">
         <h2 id="journey-h">{t(UI.journeyHeading)}</h2>

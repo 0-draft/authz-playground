@@ -171,6 +171,11 @@ export const UI = {
   },
   editMore: { en: '…and %1 more', ja: '…ほか %1 件' },
 
+  rulesHeading: { en: 'The four rules', ja: '4つのルール' },
+  rulesEssence: {
+    en: 'Three of them depend on facts that can be stored ahead of time: who owns what, which folder holds it, whether it is public. The third depends on when the request is made, and that exists only in the request itself. Whether an engine’s question has room for it is what the rest of this page shows.',
+    ja: '4つのうち3つは、前もって保存しておける事実で決まる。誰が何を持っているか、どのフォルダに入っているか、公開されているか。3つ目だけは「いつリクエストされたか」で決まり、その情報はリクエストの中にしかない。エンジンの問いにそれを入れる場所があるかどうか。このページが見せるのはそこである。',
+  },
   casesHeading: { en: 'The same rules, in production', ja: '同じルールを本番で使っている例' },
   casesLede: {
     en: 'Each rule on this page is a small copy of a problem a real company wrote about. Every card quotes its source; “Play this” loads the matching moment above.',
@@ -185,8 +190,8 @@ export const UI = {
   },
   journeyHeading: { en: 'Follow one request', ja: '1つのリクエストを追いかける' },
   journeyLede: {
-    en: 'Pick a moment. The request is packed into each engine’s own call, each engine answers, and the verdicts land side by side. All four rules are in force here; the lab further down adds them one at a time.',
-    ja: '場面を選ぶと、リクエストが各エンジン固有の呼び出しに詰め直され、それぞれが判定し、結果が並ぶ。ここでは4つの要件がすべて有効になっている。下のラボでは要件を1つずつ追加していく。',
+    en: 'Pick a moment and watch one request go into all five engines: what each engine is actually handed, what it concludes, and where they part. All four rules are in force here.',
+    ja: '場面を選ぶと、1つのリクエストが5つのエンジンに入っていく様子を再生する。各エンジンに実際に渡るもの、出す結論、そして答えが分かれる場所。ここでは4つのルールがすべて有効になっている。',
   },
   journeyScenes: { en: 'Moments', ja: '場面' },
   journeyRequest: { en: 'The request', ja: 'リクエスト' },
@@ -227,6 +232,20 @@ export const JOURNEY_PHASE = {
   pack: { en: 'each engine is handed its own call', ja: '各エンジン向けの呼び出しに詰め直す' },
   decide: { en: 'each engine works it out', ja: '各エンジンが判定する' },
   verdict: { en: 'the answers land', ja: '答えが出る' },
+} satisfies Record<string, L>;
+
+/** What each rule's answer depends on, in plain words. */
+export const RULE_BASIS = {
+  R1: { en: 'a stored relationship: the owner', ja: '保存された関係: owner' },
+  R2: {
+    en: 'a chain of relationships: document → folder → admin',
+    ja: '関係の連鎖: document → folder → admin',
+  },
+  R3: {
+    en: 'the moment of the request, stored nowhere',
+    ja: 'リクエストの時刻。どこにも保存されていない',
+  },
+  R4: { en: 'a flag on the document: isPublic', ja: 'document の属性: isPublic' },
 } satisfies Record<string, L>;
 
 /** Fill %1, %2 … placeholders. */
