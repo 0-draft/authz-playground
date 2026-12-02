@@ -6,7 +6,7 @@ import type {
   RequirementSupport,
   WireCall,
 } from '../core/engine';
-import { allow, deny } from '../core/engine';
+import { allow, deny, viaWire } from '../core/engine';
 import type { AccessRequest, Scenario } from '../core/scenario';
 import type { L, Lang } from '../i18n';
 
@@ -183,37 +183,35 @@ export const cedarEngine: PolicyEngine = {
     const policies = buildPolicies(requirements, 'en');
     const entities = buildEntities(scenario);
 
-    return {
-      async decide(req: AccessRequest) {
-        const res = cedar.isAuthorized({
-          ...cedarWire(req).payload,
-          policies: { staticPolicies: policies },
-          entities,
-        });
+    return viaWire(cedarWire, async (call) => {
+      const res = cedar.isAuthorized({
+        ...call,
+        policies: { staticPolicies: policies },
+        entities,
+      });
 
-        if (res.type === 'failure') {
-          return {
-            decision: 'deny' as const,
-            reason: { en: 'Policy evaluation failed', ja: 'ポリシーの評価に失敗した' },
-            error: JSON.stringify(res.errors),
-          };
-        }
+      if (res.type === 'failure') {
+        return {
+          decision: 'deny' as const,
+          reason: { en: 'Policy evaluation failed', ja: 'ポリシーの評価に失敗した' },
+          error: JSON.stringify(res.errors),
+        };
+      }
 
-        const determining = res.response.diagnostics?.reason ?? [];
-        if (res.response.decision === 'allow') {
-          return allow(
-            {
-              en: `Satisfied by permit policy ${determining.join(', ')}`,
-              ja: `permit ポリシー ${determining.join(', ')} が成立した`,
-            },
-            determining.map((p) => `determining policy: ${p}`),
-          );
-        }
-        return deny({
-          en: 'No permit policy matched; Cedar denies by default',
-          ja: 'いずれの permit ポリシーも成立しなかった (Cedar は既定で拒否する)',
-        });
-      },
-    };
+      const determining = res.response.diagnostics?.reason ?? [];
+      if (res.response.decision === 'allow') {
+        return allow(
+          {
+            en: `Satisfied by permit policy ${determining.join(', ')}`,
+            ja: `permit ポリシー ${determining.join(', ')} が成立した`,
+          },
+          determining.map((p) => `determining policy: ${p}`),
+        );
+      }
+      return deny({
+        en: 'No permit policy matched; Cedar denies by default',
+        ja: 'いずれの permit ポリシーも成立しなかった (Cedar は既定で拒否する)',
+      });
+    });
   },
 };

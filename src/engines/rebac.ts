@@ -13,7 +13,7 @@ import type {
   RequirementSupport,
   WireCall,
 } from '../core/engine';
-import { allow, deny } from '../core/engine';
+import { allow, deny, viaWire } from '../core/engine';
 import type { AccessRequest, Action, RequestContext, Scenario } from '../core/scenario';
 import type { Lang } from '../i18n';
 
@@ -445,15 +445,6 @@ const CONDITIONS_SUPPORT: Record<string, RequirementSupport> = {
   },
 };
 
-/**
- * Builds the evaluator for a model. Exported so a test can drive the real decide() with
- * a model the shipped scenario cannot produce — a cycle, for instance. Reaching past
- * decide() into check() would leave this wiring unasserted, which is how the depth
- * abort stayed deletable after it was supposedly fixed.
- *
- * `variant` decides whether the request context reaches the check at all. The classic
- * model drops it, because check(user, relation, object) has nowhere to put it.
- */
 /** A Check request: the 2019 paper's three arguments, plus context once conditions exist. */
 export interface RebacCall {
   user: string;
@@ -482,16 +473,23 @@ export function rebacWire(req: AccessRequest, variant: Variant): WireCall<RebacC
   };
 }
 
+/**
+ * Builds the evaluator for a model. Exported so a test can drive the real decide() with
+ * a model the shipped scenario cannot produce — a cycle, for instance. Reaching past
+ * decide() into check() would leave this wiring unasserted, which is how the depth
+ * abort stayed deletable after it was supposedly fixed.
+ *
+ * `variant` decides whether the request context reaches the check at all. The classic
+ * model drops it, because check(user, relation, object) has nowhere to put it.
+ */
 export function makeEvaluator(
   tuples: Tuple[],
   rewrites: Record<string, Rewrite[]>,
   variant: Variant = 'classic',
 ): Evaluator {
-  return {
-    async decide(req: AccessRequest) {
-      // Everything below reads the call, never req, so a field the call leaves out
-      // cannot reach the decision.
-      const call = rebacWire(req, variant).payload;
+  return viaWire(
+    (req) => rebacWire(req, variant),
+    async (call) => {
       const relation = call.relation;
       const w: Walk = {
         tuples,
@@ -535,7 +533,7 @@ export function makeEvaluator(
               w.trace,
             );
     },
-  };
+  );
 }
 
 function projectRebac(

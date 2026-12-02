@@ -6,7 +6,7 @@ import type {
   RequirementSupport,
   WireCall,
 } from '../core/engine';
-import { allow, deny } from '../core/engine';
+import { allow, deny, viaWire } from '../core/engine';
 import type { AccessRequest, Scenario } from '../core/scenario';
 import type { L, Lang } from '../i18n';
 
@@ -169,19 +169,17 @@ export const casbinEngine: PolicyEngine = {
       new StringAdapter(buildPolicy(scenario, requirements)),
     );
 
-    return {
-      async decide(req: AccessRequest) {
-        const ok = await enforcer.enforce(...casbinWire(req).payload);
-        return ok
-          ? allow({
-              en: 'A row in policy.csv satisfied the matcher expression',
-              ja: 'policy.csv のいずれかの行が matcher 式を満たした',
-            })
-          : deny({
-              en: 'No row in policy.csv satisfied the matcher expression',
-              ja: 'matcher 式を満たす行が policy.csv に存在しなかった',
-            });
-      },
-    };
+    return viaWire(casbinWire, async (args) => {
+      const ok = await enforcer.enforce(...args);
+      return ok
+        ? allow({
+            en: 'A row in policy.csv satisfied the matcher expression',
+            ja: 'policy.csv のいずれかの行が matcher 式を満たした',
+          })
+        : deny({
+            en: 'No row in policy.csv satisfied the matcher expression',
+            ja: 'matcher 式を満たす行が policy.csv に存在しなかった',
+          });
+    });
   },
 };

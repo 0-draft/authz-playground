@@ -5,7 +5,7 @@ import type {
   RequirementSupport,
   WireCall,
 } from '../core/engine';
-import { allow, deny } from '../core/engine';
+import { allow, deny, viaWire } from '../core/engine';
 import type { AccessRequest, Scenario } from '../core/scenario';
 import type { L, Lang } from '../i18n';
 import { ensureRegoLoaded, evalRego } from './regoRuntime';
@@ -170,29 +170,27 @@ export const regoEngine: PolicyEngine = {
 
 /** Evaluate an arbitrary policy against the scenario. The module must already be loaded. */
 export function regoEvaluator(scenario: Scenario, policy: string): Evaluator {
-  return {
-    async decide(req: AccessRequest) {
-      const res = evalRego(
-        policy,
-        'data.authz.allow',
-        regoWire(req).payload,
-        { documents: scenario.documents, folders: scenario.folders },
-        false,
-      );
+  return viaWire(regoWire, async (input) => {
+    const res = evalRego(
+      policy,
+      'data.authz.allow',
+      input,
+      { documents: scenario.documents, folders: scenario.folders },
+      false,
+    );
 
-      if (!res.ok) {
-        return {
-          decision: 'deny' as const,
-          reason: { en: 'Rego evaluation failed', ja: 'Rego の評価に失敗した' },
-          error: res.error,
-        };
-      }
-      return res.value === true
-        ? allow({ en: 'An allow rule matched', ja: 'いずれかの allow ルールが成立した' })
-        : deny({
-            en: 'No allow rule matched, so default allow := false stands',
-            ja: 'いずれの allow ルールも成立せず、default allow := false が適用された',
-          });
-    },
-  };
+    if (!res.ok) {
+      return {
+        decision: 'deny' as const,
+        reason: { en: 'Rego evaluation failed', ja: 'Rego の評価に失敗した' },
+        error: res.error,
+      };
+    }
+    return res.value === true
+      ? allow({ en: 'An allow rule matched', ja: 'いずれかの allow ルールが成立した' })
+      : deny({
+          en: 'No allow rule matched, so default allow := false stands',
+          ja: 'いずれの allow ルールも成立せず、default allow := false が適用された',
+        });
+  });
 }

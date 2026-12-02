@@ -24,17 +24,28 @@ describe('what reaches each engine', () => {
     expect(carried).toEqual(['cedar', 'rego', 'casbin', 'rebac-cond']);
   });
 
-  it('a field that does not reach classic ReBAC cannot change its decision', async () => {
-    // This is what the animation claims when it drops the hour on the way into the
-    // classic model. Checked through decide(), so an evaluator that read req directly
-    // instead of its wire payload would be caught here.
-    const ev = await rebacEngine.prepare(DEFAULT_SCENARIO, ALL);
-    for (const req of REQUESTS) {
-      const at = async (hour: number) =>
-        (await ev.decide({ ...req, context: { ...req.context, hour } })).decision;
-      const first = await at(0);
-      for (let hour = 1; hour < 24; hour++) expect(await at(hour)).toBe(first);
+  it('a field that does not reach an engine cannot change its decision', async () => {
+    // The walkthrough draws a field falling away exactly when reaches() says it does.
+    // Hold that to the real evaluators for every engine and every such field: the
+    // evaluators are built with viaWire(), so this would only fail if one stopped being.
+    const swept: string[] = [];
+    for (const engine of ENGINES) {
+      const ev = await engine.prepare(DEFAULT_SCENARIO, ALL);
+      for (const req of REQUESTS) {
+        for (const field of REQUEST_FIELDS) {
+          if (reaches(engine, req, field)) continue;
+          if (field !== 'hour') throw new Error(`unexpected unreached field ${field}`);
+          swept.push(`${engine.meta.id}`);
+          const first = (await ev.decide({ ...req, context: { ...req.context, hour: 0 } }))
+            .decision;
+          for (let hour = 1; hour < 24; hour++) {
+            const r = await ev.decide({ ...req, context: { ...req.context, hour } });
+            expect(r.decision, `${engine.meta.id} ${JSON.stringify(req)} @${hour}`).toBe(first);
+          }
+        }
+      }
     }
+    expect(new Set(swept)).toEqual(new Set(['rebac']));
   });
 
   it('a field that reaches the conditions model does change some decision', async () => {
@@ -50,12 +61,16 @@ describe('what reaches each engine', () => {
     expect(changed).toBeGreaterThan(0);
   });
 
-  it('every engine prints a call that names the subject and the resource', () => {
+  it('the printed call shows the hour exactly when the hour reaches the engine', () => {
+    // The lane prints wire().code. If the printed call and the payload drifted apart, a
+    // lane could show an hour the engine never received, or hide one it did.
     for (const engine of ENGINES) {
-      const { code } = engine.wire(REQUESTS[0]);
-      expect(code).toContain(REQUESTS[0].subject);
-      expect(code).toContain(REQUESTS[0].resource);
+      for (const req of REQUESTS.slice(0, 6)) {
+        const { code } = engine.wire({ ...req, context: { ...req.context, hour: 17 } });
+        expect(code).toContain(req.subject);
+        expect(code).toContain(req.resource);
+        expect(code.includes('17'), engine.meta.id).toBe(reaches(engine, req, 'hour'));
+      }
     }
-    expect(REQUEST_FIELDS).toHaveLength(4);
   });
 });

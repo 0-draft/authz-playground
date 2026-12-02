@@ -68,6 +68,20 @@ export interface WireCall<P = unknown> {
   payload: P;
 }
 
+/**
+ * Builds an evaluator that only ever sees the wire payload.
+ *
+ * `run` is never handed the request, so it cannot read a field the call leaves out:
+ * what wire() prints is, by construction, everything the engine is given. This is a
+ * guard by structure rather than by test, so it cannot be deleted with the suite green.
+ */
+export function viaWire<P>(
+  wire: (req: AccessRequest) => WireCall<P>,
+  run: (payload: P) => Promise<EngineResult>,
+): Evaluator {
+  return { decide: (req) => run(wire(req).payload) };
+}
+
 export interface PolicyEngine {
   meta: EngineMeta;
   /** What this engine is actually given for a request. See WireCall. */
