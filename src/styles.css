@@ -1479,7 +1479,7 @@ main {
   cursor: pointer;
 }
 
-.journey-scenes button[aria-selected='true'] {
+.journey-scenes button[aria-pressed='true'] {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--paper);
@@ -1687,22 +1687,22 @@ main {
 }
 
 /* The beats. A part of a lane is hidden until its beat, then eased in. */
-.journey[data-phase='ask'] .j-wire,
-.journey[data-phase='ask'] .j-why,
-.journey[data-phase='ask'] .j-verdict,
-.journey[data-phase='pack'] .j-why,
-.journey[data-phase='pack'] .j-verdict,
-.journey[data-phase='decide'] .j-verdict {
+.journey-play[data-phase='ask'] .j-wire,
+.journey-play[data-phase='ask'] .j-why,
+.journey-play[data-phase='ask'] .j-verdict,
+.journey-play[data-phase='pack'] .j-why,
+.journey-play[data-phase='pack'] .j-verdict,
+.journey-play[data-phase='decide'] .j-verdict {
   opacity: 0;
   visibility: hidden;
 }
 
-.journey[data-phase='ask'] .j-lane {
+.journey-play[data-phase='ask'] .j-lane {
   opacity: 0.45;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .journey[data-phase='ask'] .j-request {
+  .journey-play[data-phase='ask'] .j-request {
     animation: j-pulse 1.2s ease-in-out infinite;
   }
 
@@ -1713,39 +1713,48 @@ main {
       border-color 400ms ease;
   }
 
-  .journey[data-phase='pack'] .j-wire {
+  .journey-play[data-phase='pack'] .j-wire {
     animation: j-in 500ms ease-out both;
     animation-delay: calc(var(--i) * 140ms);
   }
 
-  .journey[data-phase='pack'] .j-mini {
+  .journey-play[data-phase='pack'] .j-mini {
     animation: j-slide 500ms ease-out both;
     animation-delay: calc(var(--i) * 140ms);
   }
 
-  .journey[data-phase='pack'] .j-mini[data-dropped='true'] {
+  .journey-play[data-phase='pack'] .j-mini[data-dropped='true'] {
     animation: j-drop 900ms ease-in both;
     animation-delay: calc(var(--i) * 140ms + 400ms);
   }
 
-  .journey[data-phase='pack'] .j-noslot {
+  .journey-play[data-phase='pack'] .j-noslot {
     animation: j-in 400ms ease-out both;
     animation-delay: calc(var(--i) * 140ms + 1000ms);
   }
 
-  .journey[data-phase='decide'] .j-why {
+  .journey-play[data-phase='decide'] .j-why {
     animation: j-in 400ms ease-out both;
     animation-delay: calc(var(--i) * 120ms);
   }
 
-  .journey[data-phase='verdict'] .j-verdict {
+  .journey-play[data-phase='verdict'] .j-verdict {
     animation: j-stamp 380ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
     animation-delay: calc(var(--i) * 110ms);
   }
 
-  .journey[data-phase='verdict'] .journey-summary {
+  .journey-play[data-phase='verdict'] .journey-summary {
     animation: j-in 400ms ease-out 600ms both;
   }
+}
+
+.journey-play[data-phase='decide'] .j-mini[data-dropped='true'],
+.journey-play[data-phase='verdict'] .j-mini[data-dropped='true'] {
+  transform: translateY(6px) rotate(-8deg);
+}
+
+.journey-play[data-phase='ask'] .j-noslot {
+  visibility: hidden;
 }
 
 @keyframes j-pulse {

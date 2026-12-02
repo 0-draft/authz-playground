@@ -127,12 +127,20 @@ export default function App() {
   // Evaluators are compiled once per stage and engine, then shared by the sweep and
   // the question. Rego compiles a module on prepare, which is worth not repeating.
   const evaluators = useRef(new Map<string, Promise<Evaluator>>());
-  const [scene, setScene] = useState(SCENES[0].id);
+  const [scene, setSceneId] = useState(SCENES[0].id);
+  // Every request to play bumps this, so asking for the scene on screen replays it.
+  const [sceneRun, setSceneRun] = useState(0);
+  const setScene = (id: string) => {
+    setSceneId(id);
+    setSceneRun((n) => n + 1);
+  };
   // The walkthrough runs with every rule in force, independent of the lab's stage.
-  const [sceneResults, setSceneResults] = useState<{
-    key: string;
-    results: Record<string, EngineResult>;
-  }>({ key: '', results: {} });
+  // Answers per scene and engine. The walkthrough runs with every rule in force, so an
+  // answer never changes once computed: Rego arriving late only fills in its own lane,
+  // instead of blanking the four that were already on screen.
+  const [sceneResults, setSceneResults] = useState<Record<string, Record<string, EngineResult>>>(
+    {},
+  );
   // Rows already computed. Held in a ref so the sweep can skip them without making
   // itself a dependency of the effect that fills it.
   const computed = useRef<Set<string>>(new Set());
@@ -249,38 +257,45 @@ export default function App() {
 
   const lastStep = STEPS[STEPS.length - 1].id;
   const sceneReq = SCENES.find((s) => s.id === scene)!.req;
-  const sceneKey = [scene, regoReady].join('|');
+  const sceneDone = useRef(new Set<string>());
   useEffect(() => {
     let alive = true;
     (async () => {
-      const next: Record<string, EngineResult> = {};
       for (const engine of enginesFor(regoReady)) {
+        const k = `${scene}|${engine.meta.id}`;
+        if (sceneDone.current.has(k)) continue;
+        let r: EngineResult;
         try {
-          next[engine.meta.id] = await (await evaluatorFor(engine, lastStep)).decide(sceneReq);
+          r = await (await evaluatorFor(engine, lastStep)).decide(sceneReq);
         } catch (e: unknown) {
-          next[engine.meta.id] = {
+          r = {
             decision: 'deny',
             reason: { en: 'The engine failed to run', ja: 'エンジンの実行に失敗した' },
             error: e instanceof Error ? e.message : String(e),
           };
         }
-        if (alive) setSceneResults({ key: sceneKey, results: { ...next } });
+        if (!alive) return;
+        sceneDone.current.add(k);
+        setSceneResults((prev) => ({
+          ...prev,
+          [scene]: { ...prev[scene], [engine.meta.id]: r },
+        }));
         await yieldToBrowser();
       }
     })();
     return () => {
       alive = false;
     };
-    // The scene is fully described by sceneKey.
+    // sceneReq and lastStep follow from scene.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sceneKey]);
+  }, [scene, regoReady]);
   const lanes: Lane[] = engines.map((e) => ({
     meta: e.meta,
     wire: e.wire(sceneReq),
     carried: Object.fromEntries(
       REQUEST_FIELDS.map((f) => [f, reaches(e, sceneReq, f)]),
     ) as Lane['carried'],
-    result: sceneResults.key === sceneKey ? sceneResults.results[e.meta.id] : undefined,
+    result: sceneResults[scene]?.[e.meta.id],
   }));
 
   const results: Record<string, EngineResult[] | undefined> = day.key === dayKey ? day.results : {};
@@ -390,15 +405,18 @@ export default function App() {
       </section>
 
       <section className="block journey-block" aria-labelledby="journey-h">
-        <h2 id="journey-h">{t(UI.journeyHeading)}</h2>
+        <h2 id="journey-h" tabIndex={-1}>
+          {t(UI.journeyHeading)}
+        </h2>
         <p className="lede">{t(UI.journeyLede)}</p>
         <Journey
-          key={scene}
           lang={lang}
+          run={sceneRun}
           scenes={SCENES}
           scene={scene}
           onScene={setScene}
           lanes={lanes}
+          total={ALL_ENGINES.length}
         />
       </section>
 
@@ -411,6 +429,9 @@ export default function App() {
           engineName={(id) => ALL_ENGINES.find((e) => e.meta.id === id)?.meta.name ?? id}
           onTry={(id) => {
             setScene(id);
+            // Move focus with the view, as the request map does: scrolling alone leaves
+            // keyboard and screen-reader users back at the card they pressed.
+            document.getElementById('journey-h')?.focus({ preventScroll: true });
             document.getElementById('journey-h')?.scrollIntoView({ block: 'start' });
           }}
         />

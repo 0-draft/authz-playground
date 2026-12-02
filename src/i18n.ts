@@ -40,8 +40,8 @@ export const UI = {
     ja: '誰が何をしてよいか。同じ4つのルールを5つの認可エンジンで',
   },
   intro: {
-    en: 'Every app answers this question on every click. Google built Zanzibar to answer it for Drive and YouTube, AWS built Cedar, and Kubernetes platforms lean on OPA. Here one small team’s four rules go into Cedar, OPA / Rego, Casbin and Zanzibar-style ReBAC, so you can watch the moment one of them can no longer say what the others say, and see why. Everything runs in your browser.',
-    ja: 'どのアプリもクリックのたびにこの問いに答えている。Google は Drive や YouTube のために Zanzibar を作り、AWS は Cedar を作り、Kubernetes の基盤は OPA に頼っている。ここではある小さなチームの4つのルールを Cedar、OPA / Rego、Casbin、Zanzibar 型の ReBAC に書かせ、そのうち1つが他と同じことを言えなくなる瞬間と、その理由を見せる。判定はすべてブラウザ内で行う。',
+    en: 'Every app answers this question on every click. Google built Zanzibar to answer it for Drive and YouTube, AWS built Cedar, and Kubernetes platforms lean on OPA. Here one small team’s four rules go into Cedar, OPA / Rego, Casbin, Zanzibar-style ReBAC and ReBAC with conditions, so you can watch the moment one of them can no longer say what the others say, and see why. Everything runs in your browser.',
+    ja: 'どのアプリもクリックのたびにこの問いに答えている。Google は Drive や YouTube のために Zanzibar を作り、AWS は Cedar を作り、Kubernetes の基盤は OPA に頼っている。ここではある小さなチームの4つのルールを Cedar、OPA / Rego、Casbin、Zanzibar 型の ReBAC、条件付き ReBAC に書かせ、そのうち1つが他と同じことを言えなくなる瞬間と、その理由を見せる。判定はすべてブラウザ内で行う。',
   },
   regoLoading: {
     en: 'Loading the OPA compiler, a WebAssembly module of about 8 MB gzipped (40 MB unpacked). Rego joins the comparison when it arrives.',
@@ -190,8 +190,8 @@ export const UI = {
   },
   journeyHeading: { en: 'Follow one request', ja: '1つのリクエストを追いかける' },
   journeyLede: {
-    en: 'Pick a moment and watch one request go into all five engines: what each engine is actually handed, what it concludes, and where they part. All four rules are in force here.',
-    ja: '場面を選ぶと、1つのリクエストが5つのエンジンに入っていく様子を再生する。各エンジンに実際に渡るもの、出す結論、そして答えが分かれる場所。ここでは4つのルールがすべて有効になっている。',
+    en: 'Pick a moment and watch one request go into every engine: what each engine is actually handed, what it concludes, and where they part. All four rules are in force here.',
+    ja: '場面を選ぶと、1つのリクエストが各エンジンに入っていく様子を再生する。各エンジンに実際に渡るもの、出す結論、そして答えが分かれる場所。ここでは4つのルールがすべて有効になっている。',
   },
   journeyScenes: { en: 'Moments', ja: '場面' },
   journeyRequest: { en: 'The request', ja: 'リクエスト' },
@@ -203,6 +203,26 @@ export const UI = {
   journeyAgree: {
     en: 'All %2 engines answer %1.',
     ja: '%2 つのエンジンすべてが「%1」と答えた。',
+  },
+  journeyAgreeRan: {
+    en: 'The %2 engines that ran all answer %1.',
+    ja: '実行できた %2 つのエンジンはすべて「%1」と答えた。',
+  },
+  journeyAgreePartial: {
+    en: 'The %2 of %3 engines that have loaded all answer %1.',
+    ja: '読み込めた %2 / %3 エンジンはすべて「%1」と答えた。',
+  },
+  journeyTie: {
+    en: 'The engines split evenly, so none of them can be called the odd one out.',
+    ja: '判定がちょうど半々に分かれたため、どちらが少数派とも言えない。',
+  },
+  journeySplitMany: {
+    en: 'The engines split: %1 answer %2.',
+    ja: '判定が分かれた。%1 が「%2」と答えている。',
+  },
+  journeyFailed: {
+    en: '%1 failed to run and is not counted.',
+    ja: '%1 は実行に失敗したため数えていない。',
   },
   journeySplit: {
     en: 'The engines split: %1 alone answers %2.',

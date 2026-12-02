@@ -54,8 +54,8 @@ export const CASES: Case[] = [
       ja: '権限は関係タプルとして保存し、check はグラフ探索になる。tuple_to_userset の規則がこのページの R2 そのもので、document の parent を辿ってフォルダに同じ問いを投げる。',
     },
     fact: {
-      en: 'As of December 2018: more than 2 trillion tuples, about 4.2 million checks per second at peak, and over 99.999% availability for three years.',
-      ja: '2018年12月時点で、タプル数は2兆超、check のピークは毎秒約420万件、可用性は3年間で 99.999% 超。',
+      en: 'From the 2019 paper: more than 2 trillion tuples, a peak of about 4.2 million checks per second (sampled in December 2018), 95th-percentile latency under 10 ms, and over 99.999% availability across the previous three years.',
+      ja: '2019年の論文時点で、タプル数は2兆超、check のピークは毎秒約420万件 (2018年12月の計測)、95パーセンタイルのレイテンシは 10 ms 未満、可用性は直近3年間で 99.999% 超。',
     },
     scene: 'admin',
     sources: [
@@ -138,8 +138,12 @@ export const CASES: Case[] = [
     scene: 'early',
     sources: [
       {
-        label: 'AWS Verified Access docs',
+        label: 'Verified Access example policies',
         url: 'https://docs.aws.amazon.com/verified-access/latest/ug/trust-data-iam-add-pol.html',
+      },
+      {
+        label: 'Verified Access policies',
+        url: 'https://docs.aws.amazon.com/verified-access/latest/ug/auth-policies.html',
       },
       {
         label: 'Cedar authorization docs',
@@ -151,27 +155,38 @@ export const CASES: Case[] = [
     id: 'airbnb',
     org: 'Airbnb',
     engines: ['rebac'],
-    rule: 'R1',
+    rule: 'R2',
     title: {
-      en: 'Himeji: one place to ask “can this user write this listing?”',
-      ja: 'Himeji: 「このユーザーはこの物件を編集できるか」を1か所で答える',
+      en: 'Himeji: a guest may see where the listing is, because of a reservation',
+      ja: 'Himeji: 予約があるからゲストは物件の場所を見られる',
     },
     problem: {
       en: 'After the move from a Rails monolith to services, permission checks lived in each presentation service, duplicated and drifting, with fan-out calls that cost latency and reliability.',
-      ja: 'Rails のモノリスからサービス群へ移った結果、権限チェックが各プレゼンテーション層のサービスに散らばり、重複してずれていき、ファンアウト呼び出しでレイテンシと信頼性を損ねた。',
+      ja: 'Rails のモノリスからサービス群へ移った結果、権限チェックが各プレゼンテーション層のサービスに散らばって重複し、ファンアウト呼び出しがレイテンシと信頼性を損ねた。',
     },
-    snippet: ['LISTING:10#OWNER@User(123)', '', 'WRITE = WRITE ∪ OWNER   // owners can write'].join(
-      '\n',
-    ),
+    snippet: [
+      'LISTING:',
+      '  LOCATION:',
+      "    '#READ':",
+      '      union:',
+      '        - #OWNER',
+      '        - LISTING : $id # RESERVATION @',
+      '            Reference(RESERVATION : $reservationId # GUEST)',
+    ].join('\n'),
     how: {
-      en: 'A Zanzibar-style central check called from the data layer. An owner tuple alone grants write, the same shape as R1 here: owner implies editor.',
-      ja: 'データ層から呼ぶ Zanzibar 型の集中 check。owner のタプルだけで write が通り、このページの R1 (owner なら editor) と同じ形をしている。',
+      en: 'A Zanzibar-style central check, called from the data services. Reading a listing’s location is allowed to its owner, or to the guest of a reservation on it: the check follows listing → reservation → guest, the same kind of walk as R2’s document → folder → admin.',
+      ja: 'データサービスから呼ぶ Zanzibar 型の集中 check。物件の所在地を読めるのはオーナーか、その物件の予約のゲストである。check は物件 → 予約 → ゲストと辿り、R2 の document → folder → admin と同じ種類の探索になる。',
     },
     fact: {
-      en: 'March 2021: 850k entities checked per second, p99 latency 12 ms, 99.999% availability.',
-      ja: '2021年3月時点で、毎秒85万エンティティを判定、p99 レイテンシ 12 ms、可用性 99.999%。',
+      en: 'From 0 in March 2020 to 850k entities checked per second in March 2021, with 99.999% availability and 12 ms latency at the 99th percentile.',
+      ja: '2020年3月の0から、2021年3月には毎秒85万エンティティを判定。可用性 99.999%、p99 レイテンシ 12 ms。',
     },
+    scene: 'admin',
     sources: [
+      {
+        label: 'InfoQ, 2021',
+        url: 'https://www.infoq.com/news/2021/05/airbnb-himeji',
+      },
       {
         label: 'Airbnb Engineering, 2021',
         url: 'https://medium.com/airbnb-engineering/himeji-a-scalable-centralized-system-for-authorization-at-airbnb-341664924574',
@@ -267,8 +282,8 @@ export const CASES: Case[] = [
       'g, user@example.org, role:admin',
     ].join('\n'),
     how: {
-      en: 'Argo CD’s RBAC syntax is Casbin’s: p rows are permissions, g rows are role membership. Roles and grouping are where it is strongest, which is why R2 is native for Casbin here. Ownership is the awkward part: with resources passed as ids, every document needs its own owner row, regenerated whenever a document is added.',
-      ja: 'Argo CD の RBAC 構文は Casbin のもので、p 行が権限、g 行がロール所属。ロールとグルーピングは最も得意な領域で、このページでも Casbin の R2 は「自然に書ける」。苦手なのは所有関係のほうで、resource を ID で渡すと document ごとに owner の行が要り、document が増えるたびに表を作り直すことになる。',
+      en: 'Argo CD’s RBAC syntax is based on Casbin’s: p rows are permissions, g rows are role membership. Roles and grouping are where it is strongest, which is why R2 is native for Casbin here. Ownership is the awkward part: with resources passed as ids, every document needs its own owner row, regenerated whenever a document is added.',
+      ja: 'Argo CD の RBAC 構文は Casbin をベースにしており、p 行が権限、g 行がロール所属。ロールとグルーピングは最も得意な領域で、このページでも Casbin の R2 は「自然に書ける」。苦手なのは所有関係のほうで、resource を ID で渡すと document ごとに owner の行が要り、document が増えるたびに表を作り直すことになる。',
     },
     fact: {
       en: 'Casbin’s self-listed adopters also include Harbor, Apache APISIX and the Backstage RBAC plugin.',
@@ -292,16 +307,16 @@ export const CASES: Case[] = [
       ja: 'チェックが無いと何が起きるか: URL の番号を変えるだけで 8億件の書類',
     },
     problem: {
-      en: 'Title documents going back to 2003 could be read by anyone who changed the document number in a link. The flaw had been found internally months earlier and not fixed.',
-      ja: '2003年以降の権原関連書類が、リンク内の書類番号を書き換えるだけで誰でも読めた。この欠陥は数か月前に社内で見つかっていたが、修正されていなかった。',
+      en: 'Title and escrow document images going back to 2003 could be read by anyone who replaced the document number in a page’s URL with another one. The flaw had been found internally months earlier and not fixed.',
+      ja: '2003年以降の権原・エスクロー関連の書類画像が、ページの URL にある書類番号を別の番号に書き換えるだけで誰でも読めた。この欠陥は数か月前に社内で見つかっていたが、修正されていなかった。',
     },
     how: {
       en: 'Every engine on this page answers Carol’s delete request with deny, because nothing grants it. An authorization layer is what makes “nothing says yes” the default answer.',
       ja: 'このページのエンジンは、Carol の削除要求にすべて deny を返す。許可する規則が何もないからである。「誰も許可していなければ拒否」を既定にするのが認可レイヤーの役目である。',
     },
     fact: {
-      en: 'The SEC settled with the company in June 2021 for a $487,616 penalty. Broken access control has been #1 in the OWASP Top 10 since 2021.',
-      ja: 'SEC は 2021年6月に 487,616 ドルの制裁金で和解した。アクセス制御の不備は 2021年以降 OWASP Top 10 の1位にある。',
+      en: 'The SEC settled with the company in June 2021 for a $487,616 penalty. Broken access control has been #1 in the OWASP Top 10 since the 2021 edition, and still is in 2025.',
+      ja: 'SEC は 2021年6月に 487,616 ドルの制裁金で和解した。アクセス制御の不備は 2021年版から OWASP Top 10 の1位で、2025年版でも1位のままである。',
     },
     scene: 'delete',
     sources: [
@@ -310,8 +325,12 @@ export const CASES: Case[] = [
         url: 'https://www.sec.gov/newsroom/press-releases/2021-102',
       },
       {
-        label: 'OWASP A01:2021',
-        url: 'https://owasp.org/Top10/A01_2021-Broken_Access_Control/',
+        label: 'SEC order, 2021',
+        url: 'https://www.sec.gov/litigation/admin/2021/34-92176.pdf',
+      },
+      {
+        label: 'OWASP A01:2025',
+        url: 'https://top10.owasp.org/2025/A01_2025-Broken_Access_Control',
       },
     ],
   },

@@ -60,8 +60,8 @@ export const SCENES: Scene[] = [
     id: 'delete',
     title: { en: 'Carol, 10:00', ja: 'Carol、10時' },
     story: {
-      en: 'Carol tries to delete Alice’s design doc. No rule grants deleting anything, so every engine should fall back to its default.',
-      ja: 'Carol が Alice の設計書を削除しようとする。削除を許すルールはどこにもないので、各エンジンは既定の答えに戻るはずである。',
+      en: 'Carol tries to delete Alice’s design doc. None of the four rules says anything about deleting.',
+      ja: 'Carol が Alice の設計書を削除しようとする。4つのルールはどれも削除について何も言っていない。',
     },
     req: {
       subject: 'carol',

@@ -4,6 +4,12 @@ import App from './App';
 import { RequestMap } from './components/RequestMap';
 import { DEFAULT_SCENARIO, enumerateRequests } from './core/scenario';
 import { cedarEngine } from './engines/cedar';
+import { casbinEngine } from './engines/casbin';
+import { regoEngine } from './engines/rego';
+import { rebacConditionsEngine, rebacEngine } from './engines/rebac';
+import { Journey, type Lane } from './components/Journey';
+import { SCENES } from './core/scenes';
+import { REQUEST_FIELDS, reaches } from './core/wire';
 
 describe('first paint', () => {
   it('reports that it is still evaluating, not that the engines agree', () => {
@@ -44,5 +50,66 @@ describe('the request map', () => {
       );
     expect(render).not.toThrow();
     expect(render()).not.toContain('data-sel="true"');
+  });
+});
+
+describe('the walkthrough', () => {
+  const lanesFor = (decisions: (['allow' | 'deny', string?] | undefined)[]) => {
+    const engines = [cedarEngine, regoEngine, casbinEngine, rebacEngine, rebacConditionsEngine];
+    const req = SCENES[0].req;
+    return engines.map((e, i): Lane => {
+      const d = decisions[i];
+      return {
+        meta: e.meta,
+        wire: e.wire(req),
+        carried: Object.fromEntries(
+          REQUEST_FIELDS.map((f) => [f, reaches(e, req, f)]),
+        ) as Lane['carried'],
+        result: d && { decision: d[0], reason: { en: '', ja: '' }, error: d[1] },
+      };
+    });
+  };
+  // Reduced motion starts on the verdict, which is the frame whose claim is under test.
+  const render = (lanes: Lane[]) => {
+    const prev = globalThis.matchMedia;
+    globalThis.matchMedia = (() => ({ matches: true })) as unknown as typeof matchMedia;
+    try {
+      return renderToStaticMarkup(
+        <Journey
+          lang="en"
+          scenes={SCENES}
+          scene={SCENES[0].id}
+          run={0}
+          onScene={() => {}}
+          lanes={lanes}
+          total={lanes.length}
+        />,
+      );
+    } finally {
+      globalThis.matchMedia = prev;
+    }
+  };
+
+  it('does not single out an engine because others failed', () => {
+    // Failures carry decision deny. Counted as votes, four errors against one allow made
+    // the one engine that answered look like the odd one out.
+    const html = render(
+      lanesFor([['deny', 'x'], ['deny', 'x'], ['deny', 'x'], ['allow'], ['deny', 'x']]),
+    );
+    expect(html).toContain('data-state="agree"');
+    expect(html).toContain('data-odd="false"');
+    expect(html).not.toContain('data-odd="true"');
+  });
+
+  it('marks the one engine out of line once every engine has answered', () => {
+    const html = render(lanesFor([['deny'], ['deny'], ['deny'], ['allow'], ['deny']]));
+    expect(html).toContain('data-state="split"');
+    expect(html.match(/data-odd="true"/g)).toHaveLength(1);
+  });
+
+  it('claims nothing while an engine is still answering', () => {
+    const html = render(lanesFor([['deny'], undefined, ['deny'], ['allow'], ['deny']]));
+    expect(html).toContain('data-state="pending"');
+    expect(html).not.toContain('data-odd="true"');
   });
 });
