@@ -1753,10 +1753,6 @@ main {
   transform: translateY(6px) rotate(-8deg);
 }
 
-.journey-play[data-phase='ask'] .j-noslot {
-  visibility: hidden;
-}
-
 @keyframes j-pulse {
   50% {
     box-shadow: 0 0 0 6px var(--blue-wash);

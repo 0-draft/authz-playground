@@ -57,6 +57,9 @@ function reducedMotion(): boolean {
 export function Journey({ lang, scenes, scene, run, onScene, lanes, total }: Props) {
   const t = (l: { en: string; ja: string }) => l[lang];
   const current = scenes.find((s) => s.id === scene) ?? scenes[0];
+  // The live region sits outside the keyed stage. Inside it, every scene change and
+  // replay created a fresh region, and one inserted already holding text is not read out.
+  const [announce, setAnnounce] = useState('');
   return (
     <div className="journey">
       <div className="journey-scenes" role="group" aria-label={t(UI.journeyScenes)}>
@@ -78,7 +81,11 @@ export function Journey({ lang, scenes, scene, run, onScene, lanes, total }: Pro
         req={current.req}
         lanes={lanes}
         total={total}
+        onAnnounce={setAnnounce}
       />
+      <p className="sr-only" aria-live="polite">
+        {announce}
+      </p>
     </div>
   );
 }
@@ -88,11 +95,13 @@ function Stage({
   req,
   lanes,
   total,
+  onAnnounce,
 }: {
   lang: Lang;
   req: AccessRequest;
   lanes: Lane[];
   total: number;
+  onAnnounce(text: string): void;
 }) {
   const t = (l: { en: string; ja: string }) => l[lang];
   // Remounted per scene and per replay, so it always starts from the question. With
@@ -116,31 +125,44 @@ function Stage({
   const shown = (p: Phase) => step >= PHASES.indexOf(p);
   const word = (d: 'allow' | 'deny') => t(d === 'allow' ? UI.allowWord : UI.denyWord);
 
+  // Only blame the hour when it measurably never reached the one engine that is out.
+  const oddLanes = lanes.filter((l) => minority.has(l.meta.id));
+  const blamesHour = oddLanes.length === 1 && !oddLanes[0].carried.hour;
+  // Whom an agreement speaks for: every engine, only those that have loaded, or only
+  // those that ran. Calling four engines "all" while a fifth is missing was the bug.
+  const scope: 'all' | 'loaded' | 'ran' | undefined =
+    split.state !== 'agree'
+      ? undefined
+      : failed.length > 0
+        ? 'ran'
+        : split.count < total
+          ? 'loaded'
+          : 'all';
   let summary = '';
   if (split.state === 'agree') {
+    const d = word(split.decision);
     summary =
-      failed.length > 0
-        ? fill(t(UI.journeyAgreeRan), word(split.decision), split.count)
-        : split.count < total
-          ? fill(t(UI.journeyAgreePartial), word(split.decision), split.count, total)
-          : fill(t(UI.journeyAgree), word(split.decision), split.count);
+      scope === 'ran'
+        ? fill(t(UI.journeyAgreeRan), d, split.count)
+        : scope === 'loaded'
+          ? fill(t(UI.journeyAgreePartial), d, split.count, total)
+          : fill(t(UI.journeyAgree), d, split.count);
   } else if (split.state === 'tie') {
     summary = t(UI.journeyTie);
   } else if (split.state === 'split') {
-    const odd = lanes.filter((l) => minority.has(l.meta.id));
     summary = fill(
-      t(odd.length === 1 ? UI.journeySplit : UI.journeySplitMany),
-      odd.map((l) => l.meta.name).join(', '),
+      t(oddLanes.length === 1 ? UI.journeySplit : UI.journeySplitMany),
+      oddLanes.map((l) => l.meta.name).join(', '),
       word(split.decision),
     );
-    // Only blame the hour when it measurably never reached the one engine that is out.
-    if (odd.length === 1 && !odd[0].carried.hour) {
-      summary += ' ' + fill(t(UI.journeyDropped), hh(req.context.hour));
-    }
+    if (blamesHour) summary += ' ' + fill(t(UI.journeyDropped), hh(req.context.hour));
   }
   if (split.state !== 'pending' && failed.length > 0) {
     summary += ' ' + fill(t(UI.journeyFailed), failed.map((l) => l.meta.name).join(', '));
   }
+  summary = summary.trim();
+  const said = shown('verdict') ? summary : '';
+  useEffect(() => onAnnounce(said), [said, onAnnounce]);
 
   return (
     <div className="journey-play" data-phase={phase}>
@@ -239,14 +261,20 @@ function Stage({
         </span>
       </div>
 
-      {/* Announced only once there is something to say, not on every beat. */}
+      {/* State is exposed as attributes so tests assert what is claimed, not its wording.
+          Screen readers hear it through the live region outside the stage. */}
       <p
         className="journey-summary"
         data-split={split.state === 'split'}
         data-state={split.state}
-        aria-live="polite"
+        data-answered={split.state === 'agree' ? split.count : undefined}
+        data-scope={scope}
+        data-total={total}
+        data-failed={failed.map((l) => l.meta.id).join(' ')}
+        data-blames-hour={blamesHour}
+        aria-hidden="true"
       >
-        {shown('verdict') ? summary : ''}
+        {said}
       </p>
     </div>
   );

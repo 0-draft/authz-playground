@@ -14,7 +14,9 @@ export type Split =
   /** A strict minority disagrees with everyone else. */
   | { state: 'split'; minority: string[]; decision: Decision }
   /** As many allow as deny: there is no minority to single out. */
-  | { state: 'tie' };
+  | { state: 'tie' }
+  /** Every engine failed: there is no answer to report, and nothing left to wait for. */
+  | { state: 'failed' };
 
 /**
  * Who is out of line for one request.
@@ -30,7 +32,7 @@ export function splitOf(verdicts: Verdict[]): Split {
   const answered = verdicts.filter((v) => v.error === undefined);
   const allow = answered.filter((v) => v.decision === 'allow').map((v) => v.id);
   const deny = answered.filter((v) => v.decision === 'deny').map((v) => v.id);
-  if (answered.length === 0) return { state: 'pending' };
+  if (answered.length === 0) return { state: 'failed' };
   if (allow.length === 0) return { state: 'agree', decision: 'deny', count: deny.length };
   if (deny.length === 0) return { state: 'agree', decision: 'allow', count: allow.length };
   if (allow.length === deny.length) return { state: 'tie' };

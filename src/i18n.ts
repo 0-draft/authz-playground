@@ -173,8 +173,8 @@ export const UI = {
 
   rulesHeading: { en: 'The four rules', ja: '4つのルール' },
   rulesEssence: {
-    en: 'Three of them depend on facts that can be stored ahead of time: who owns what, which folder holds it, whether it is public. The third depends on when the request is made, and that exists only in the request itself. Whether an engine’s question has room for it is what the rest of this page shows.',
-    ja: '4つのうち3つは、前もって保存しておける事実で決まる。誰が何を持っているか、どのフォルダに入っているか、公開されているか。3つ目だけは「いつリクエストされたか」で決まり、その情報はリクエストの中にしかない。エンジンの問いにそれを入れる場所があるかどうか。このページが見せるのはそこである。',
+    en: 'Three of them depend on facts that can be stored ahead of time: who owns what, which folder holds it, whether it is public. R3 alone depends on when the request is made, and that exists only in the request itself. Whether an engine’s question has room for it is what the rest of this page shows.',
+    ja: '4つのうち3つは、前もって保存しておける事実で決まる。誰が何を持っているか、どのフォルダに入っているか、公開されているか。R3 だけは「いつリクエストされたか」で決まり、その情報はリクエストの中にしかない。エンジンの問いにそれを入れる場所があるかどうか。このページが見せるのはそこである。',
   },
   casesHeading: { en: 'The same rules, in production', ja: '同じルールを本番で使っている例' },
   casesLede: {
@@ -221,7 +221,7 @@ export const UI = {
     ja: '判定が分かれた。%1 が「%2」と答えている。',
   },
   journeyFailed: {
-    en: '%1 failed to run and is not counted.',
+    en: 'Not counted, because they failed to run: %1.',
     ja: '%1 は実行に失敗したため数えていない。',
   },
   journeySplit: {

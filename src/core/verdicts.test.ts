@@ -38,4 +38,13 @@ describe('splitOf', () => {
       ]),
     ).toEqual({ state: 'agree', decision: 'allow', count: 1 });
   });
+
+  it('reports that every engine failed rather than that it is still waiting', () => {
+    expect(
+      splitOf([
+        { id: 'a', decision: 'deny', error: 'boom' },
+        { id: 'b', decision: 'deny', error: 'boom' },
+      ]).state,
+    ).toBe('failed');
+  });
 });

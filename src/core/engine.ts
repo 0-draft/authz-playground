@@ -71,15 +71,16 @@ export interface WireCall<P = unknown> {
 /**
  * Builds an evaluator that only ever sees the wire payload.
  *
- * `run` is never handed the request, so it cannot read a field the call leaves out:
- * what wire() prints is, by construction, everything the engine is given. This is a
- * guard by structure rather than by test, so it cannot be deleted with the suite green.
+ * `run` is never handed the request, so it cannot read a field the call leaves out.
+ * Each adapter must pass the same function it exposes as `wire`; wire.test.ts checks,
+ * through every engine's real prepare(), that what `run` receives is exactly
+ * `engine.wire(req).payload`.
  */
 export function viaWire<P>(
   wire: (req: AccessRequest) => WireCall<P>,
   run: (payload: P) => Promise<EngineResult>,
 ): Evaluator {
-  return { decide: (req) => run(wire(req).payload) };
+  return { decide: async (req) => run(wire(req).payload) };
 }
 
 export interface PolicyEngine {

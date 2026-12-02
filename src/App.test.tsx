@@ -12,6 +12,13 @@ import { SCENES } from './core/scenes';
 import { REQUEST_FIELDS, reaches } from './core/wire';
 
 describe('first paint', () => {
+  it('counts every engine in the walkthrough, including one still loading', () => {
+    // Before Rego arrives four lanes answer. The total must still be five, or an
+    // agreement among four would be announced as every engine agreeing.
+    const html = renderToStaticMarkup(<App />);
+    expect(html).toMatch(/class="journey-summary"[^>]*data-total="5"/);
+  });
+
   it('reports that it is still evaluating, not that the engines agree', () => {
     // renderToStaticMarkup runs no effects, so this is exactly what a browser paints
     // before the sweep has produced a single row. Treating "not computed yet" as "no
@@ -105,6 +112,57 @@ describe('the walkthrough', () => {
     const html = render(lanesFor([['deny'], ['deny'], ['deny'], ['allow'], ['deny']]));
     expect(html).toContain('data-state="split"');
     expect(html.match(/data-odd="true"/g)).toHaveLength(1);
+  });
+
+  const attr = (html: string, name: string) =>
+    html.match(new RegExp(`class="journey-summary"[^>]*\\b${name}="([^"]*)"`))?.[1];
+
+  it('calls an agreement among the loaded engines partial, not total', () => {
+    // Rego loads late, so for a while four lanes answer out of five engines.
+    const lanes = lanesFor([['deny'], ['deny'], ['deny'], ['deny'], ['deny']]).slice(0, 4);
+    const html = renderToStaticMarkup(
+      <Journey
+        lang="en"
+        scenes={SCENES}
+        scene={SCENES[0].id}
+        run={0}
+        onScene={() => {}}
+        lanes={lanes}
+        total={5}
+      />,
+    );
+    // Rendered with motion: the claim is held back until the verdict beat.
+    expect(attr(html, 'data-scope')).toBe('loaded');
+    expect(attr(html, 'data-answered')).toBe('4');
+  });
+
+  it('says an agreement covers only the engines that ran, and names the ones that failed', () => {
+    const html = render(lanesFor([['deny', 'x'], ['deny'], ['deny'], ['deny'], ['deny']]));
+    expect(attr(html, 'data-scope')).toBe('ran');
+    expect(attr(html, 'data-failed')).toBe('cedar');
+    expect(attr(html, 'data-answered')).toBe('4');
+  });
+
+  it('reports a total failure as failed, not as still waiting', () => {
+    const all = lanesFor([
+      ['deny', 'x'],
+      ['deny', 'x'],
+      ['deny', 'x'],
+      ['deny', 'x'],
+      ['deny', 'x'],
+    ]);
+    const html = render(all);
+    expect(attr(html, 'data-state')).toBe('failed');
+    expect(attr(html, 'data-failed')).toBe('cedar rego casbin rebac rebac-cond');
+  });
+
+  it('blames the hour only when the hour never reached the engine that is out', () => {
+    // Classic ReBAC alone is out: it never received the hour.
+    const classic = render(lanesFor([['deny'], ['deny'], ['deny'], ['allow'], ['deny']]));
+    expect(attr(classic, 'data-blames-hour')).toBe('true');
+    // The conditions model alone is out: it did receive the hour, so the hour is not why.
+    const cond = render(lanesFor([['deny'], ['deny'], ['deny'], ['deny'], ['allow']]));
+    expect(attr(cond, 'data-blames-hour')).toBe('false');
   });
 
   it('claims nothing while an engine is still answering', () => {

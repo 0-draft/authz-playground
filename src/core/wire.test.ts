@@ -1,4 +1,20 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// Records every payload an evaluator's run() receives, so the test below can compare it
+// with what engine.wire() reports. Without this, an adapter could build its evaluator
+// from a different wire than the one the walkthrough draws, with every test green.
+const seen: unknown[] = [];
+vi.mock('./engine', async (original) => {
+  const o = await original<typeof import('./engine')>();
+  return {
+    ...o,
+    viaWire: ((wire, run) =>
+      o.viaWire(wire, (p) => {
+        seen.push(p);
+        return run(p);
+      })) as typeof o.viaWire,
+  };
+});
 import { cedarEngine } from '../engines/cedar';
 import { casbinEngine } from '../engines/casbin';
 import { regoEngine } from '../engines/rego';
@@ -26,8 +42,9 @@ describe('what reaches each engine', () => {
 
   it('a field that does not reach an engine cannot change its decision', async () => {
     // The walkthrough draws a field falling away exactly when reaches() says it does.
-    // Hold that to the real evaluators for every engine and every such field: the
-    // evaluators are built with viaWire(), so this would only fail if one stopped being.
+    // Hold that to the real evaluators for every engine and every such field. On its own
+    // this cannot catch an evaluator handed more than its wire reports (classic tuples
+    // carry no condition, so an extra hour changes nothing); the test at the end does.
     const swept: string[] = [];
     for (const engine of ENGINES) {
       const ev = await engine.prepare(DEFAULT_SCENARIO, ALL);
@@ -65,11 +82,25 @@ describe('what reaches each engine', () => {
     // The lane prints wire().code. If the printed call and the payload drifted apart, a
     // lane could show an hour the engine never received, or hide one it did.
     for (const engine of ENGINES) {
-      for (const req of REQUESTS.slice(0, 6)) {
-        const { code } = engine.wire({ ...req, context: { ...req.context, hour: 17 } });
+      // Every subject, action and resource, at an hour that appears nowhere else in a call.
+      for (const req of REQUESTS.filter((r) => r.context.hour === 17)) {
+        const { code } = engine.wire(req);
         expect(code).toContain(req.subject);
         expect(code).toContain(req.resource);
         expect(code.includes('17'), engine.meta.id).toBe(reaches(engine, req, 'hour'));
+      }
+    }
+  });
+
+  it('what each evaluator is handed is exactly what its wire() reports', async () => {
+    for (const engine of ENGINES) {
+      const ev = await engine.prepare(DEFAULT_SCENARIO, ALL);
+      for (const req of REQUESTS) {
+        seen.length = 0;
+        await ev.decide(req);
+        expect(seen, `${engine.meta.id} ${JSON.stringify(req)}`).toEqual([
+          engine.wire(req).payload,
+        ]);
       }
     }
   });
