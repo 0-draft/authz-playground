@@ -1,3 +1,5 @@
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/0-draft/.github/main/images/marks/authz-playground-dark.png"><img alt="" src="https://raw.githubusercontent.com/0-draft/.github/main/images/marks/authz-playground-light.png" width="96"></picture>
+
 # Authz Playground
 
 Give Cedar, OPA / Rego, Casbin and ReBAC (Zanzibar) the same authorization rules, then watch where their answers diverge — and what each design gave up to draw its line where it did. A fifth engine runs the same ReBAC model with the conditions OpenFGA added later, so the gap and the fix sit side by side.
